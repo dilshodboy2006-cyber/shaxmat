@@ -22,7 +22,6 @@
     .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
     .screen.active { display: flex; }
 
-    /* Avtomatik Intro Ekrani */
     .intro-overlay {
       position: fixed;
       inset: 0;
@@ -153,7 +152,6 @@
     .top-actions { display: flex; gap: 6px; }
     #status { margin: 4px 0 8px; font-size: 15px; font-weight: 600; color: #e4e4e7; }
 
-    /* NATIJA, TAKLIF VA PIYODA AYLANISH OYNASI */
     .result-modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
       z-index: 100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s;
@@ -194,7 +192,6 @@
       background: #18181b; padding: 3px 10px; border-radius: 6px; color: #fafafa;
     }
 
-    /* DOSKA VA ICHKI KOORDINATALAR */
     :root { --sq-size: 52px; --piece-size: 34px; }
     .board {
       display: grid; grid-template-columns: repeat(8, var(--sq-size));
@@ -222,7 +219,6 @@
     }
     .valid-capture { box-shadow: inset 0 0 0 4px rgba(239,68,68,0.85); }
 
-    /* YURISHLAR TARIXI PANEL VA ORQAGA TUGMASI */
     .history-panel {
       width: 100%; max-width: 480px; background: #27272a; border: 1px solid #3f3f46;
       border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px;
@@ -245,14 +241,12 @@
 </head>
 <body>
 
-  <!-- INTRO -->
   <div id="introOverlay" class="intro-overlay">
     <div class="intro-horse">♘</div>
     <div id="introTitle" class="intro-title">SHAXMAT SALTANATI</div>
     <div id="introSub" class="intro-sub">Tayyorlanmoqda...</div>
   </div>
 
-  <!-- ONLAYN TAKLIF MODALI -->
   <div id="incomingInviteModal" class="result-modal" style="z-index: 180;">
     <div class="result-card">
       <div class="result-icon">⚔️</div>
@@ -263,7 +257,6 @@
     </div>
   </div>
 
-  <!-- PIYODA AYLANISH -->
   <div id="promotionModal" class="result-modal" style="z-index: 150;">
     <div class="result-card">
       <div id="promoTitle" class="result-title" style="font-size: 20px;">Piyoda aylanishi</div>
@@ -272,7 +265,6 @@
     </div>
   </div>
 
-  <!-- NATIJA -->
   <div id="resultModal" class="result-modal">
     <div class="result-card">
       <div id="resultIcon" class="result-icon">🏆</div>
@@ -284,7 +276,6 @@
     </div>
   </div>
 
-  <!-- 1. AKKOUNT -->
   <section id="onboardingScreen" class="screen">
     <div class="card">
       <h1 id="onboardTitle">♟️ Shaxmat</h1>
@@ -303,7 +294,6 @@
     </div>
   </section>
 
-  <!-- 2. MENYU -->
   <section id="menuScreen" class="screen">
     <div class="card">
       <h1 id="menuTitle">♟️ Shaxmat</h1>
@@ -331,7 +321,6 @@
     </div>
   </section>
 
-  <!-- 3. DO'STLAR -->
   <section id="friendsScreen" class="screen">
     <div class="card">
       <h2 id="friendsTitle">👥 Do'stlar</h2>
@@ -349,7 +338,6 @@
     </div>
   </section>
 
-  <!-- 4. SOZLAMALAR -->
   <section id="settingsScreen" class="screen">
     <div class="card">
       <h2 id="settingsTitle">⚙️ Sozlamalar</h2>
@@ -383,7 +371,6 @@
     </div>
   </section>
 
-  <!-- 5. O'YIN EKRANI -->
   <section id="gameScreen" class="screen">
     <div class="game-wrap">
       <div class="top-bar">
@@ -405,7 +392,6 @@
         <span id="bottomPlayerLabel" class="player-label">♔ Oqlar</span><span id="bottomClock" class="clock-time">10:00</span>
       </div>
 
-      <!-- YURISHLAR TARIXI PANEL VA ORQAGA TUGMASI -->
       <div class="history-panel">
         <div class="history-controls">
           <span id="historyTitle" class="history-title">Yurishlar tarixi</span>
@@ -417,7 +403,6 @@
   </section>
 
   <script>
-    /* SOCKET.IO ULANISH */
     const socket = typeof io !== "undefined" ? io() : null;
     let isOnlineGame = false;
     let onlineRoomId = null;
@@ -532,8 +517,25 @@
 
     function getCurrentLang() { const val = document.getElementById("langSelect").value; return texts[val] ? val : "uz"; }
 
-    function forgetFriend(friendId) { friends = friends.filter(f => f.id !== friendId); saveFriends(); playClickSound(); renderFriendsBoard(); }
-    function forgetAllFriends() { friends = []; saveFriends(); playClickSound(); renderFriendsBoard(); }
+    function forgetFriend(friendId) {
+      friends = friends.filter(f => f.id !== friendId);
+      saveFriends();
+      if (socket && account && account.id) {
+        socket.emit("removeFriendMutual", { myId: account.id, friendId });
+      }
+      playClickSound();
+      renderFriendsBoard();
+    }
+
+    function forgetAllFriends() {
+      friends = [];
+      saveFriends();
+      if (socket && account && account.id) {
+        socket.emit("clearFriendsMutual", { myId: account.id });
+      }
+      playClickSound();
+      renderFriendsBoard();
+    }
 
     function syncFriendsOnlineStatus() {
       if (socket && friends.length > 0) {
@@ -607,7 +609,6 @@
     }
     function stopBackgroundMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
 
-    /* TAYMER */
     let initialSeconds = 600; let whiteSeconds = 600; let blackSeconds = 600; let clockInterval = null; let endReason = ""; let resultShownForGame = false;
     function readSelectedTimeSeconds() {
       const selectVal = document.getElementById("timeSelect").value; const customRow = document.getElementById("customTimeRow");
@@ -659,7 +660,6 @@
       }, 1000);
     }
 
-    /* SHAXMAT MANTIQI VA TARIX (UNDO) VA BOT */
     const startBoard = [["♜","♞","♝","♛","♚","♝","♞","♜"],["♟","♟","♟","♟","♟","♟","♟","♟"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["♙","♙","♙","♙","♙","♙","♙","♙"],["♖","♘","♗","♕","♔","♗","♘","♖"]];
     const files = ["a","b","c","d","e","f","g","h"];
     const pieceSymbolsN = { "♙":"P", "♘":"N", "♗":"B", "♖":"R", "♕":"Q", "♔":"K", "♟":"p", "♞":"n", "♝":"b", "♜":"r", "♛":"q", "♚":"k" };
@@ -1133,11 +1133,27 @@
       document.getElementById("resultModal").classList.remove("visible"); renderBoard(); startClock(); updateHistoryUI();
     }
 
-    /* SOCKET.IO HODISALARI */
     if (socket) {
       socket.on("connect", () => {
         registerUserOnServer();
         syncFriendsOnlineStatus();
+      });
+
+      socket.on("friendsSynced", (serverFriends) => {
+        if (!Array.isArray(serverFriends)) return;
+        const map = new Map();
+        friends.forEach(f => map.set(f.id, { ...f }));
+        serverFriends.forEach(sf => {
+          const prev = map.get(sf.id);
+          map.set(sf.id, {
+            id: sf.id,
+            name: sf.name || (prev && prev.name) || `Player_${sf.id.slice(-4)}`,
+            online: Boolean(sf.online)
+          });
+        });
+        friends = Array.from(map.values());
+        saveFriends();
+        renderFriendsBoard();
       });
 
       socket.on("onlineList", (onlineIds) => {
@@ -1159,6 +1175,15 @@
 
       socket.on("receiveInvite", (data) => {
         pendingInviteData = data;
+        if (data.fromId && !friends.some(f => f.id === data.fromId)) {
+          friends.push({
+            id: data.fromId,
+            name: data.fromName || `Player_${data.fromId.slice(-4)}`,
+            online: true
+          });
+          saveFriends();
+          renderFriendsBoard();
+        }
         playCheckSound();
         document.getElementById("inviteModalMsg").textContent = `${data.fromName} (ID: ${data.fromId}) sizni shaxmat o'ynashga taklif qildi!`;
         document.getElementById("incomingInviteModal").classList.add("visible");
@@ -1183,9 +1208,16 @@
         myOnlineColor = color;
         onlineOpponentName = opponentName;
 
-        if (opponentId && !friends.some(f => f.id === opponentId)) {
-          friends.push({ id: opponentId, name: opponentName, online: true });
+        if (opponentId) {
+          const idx = friends.findIndex(f => f.id === opponentId);
+          if (idx >= 0) {
+            friends[idx].name = opponentName || friends[idx].name;
+            friends[idx].online = true;
+          } else {
+            friends.push({ id: opponentId, name: opponentName, online: true });
+          }
           saveFriends();
+          renderFriendsBoard();
         }
 
         document.getElementById("incomingInviteModal").classList.remove("visible");
@@ -1281,6 +1313,9 @@
       if (!/^\d{9}$/.test(rawId)) { feedbackEl.style.color = "#ef4444"; feedbackEl.textContent = t.invalidIdMsg; return; }
       if (account && rawId === account.id) { feedbackEl.style.color = "#ef4444"; feedbackEl.textContent = t.selfIdMsg; return; }
       if (!friends.some(f => f.id === rawId)) { friends.push({ id: rawId, name: `Player_${rawId.slice(-4)}`, online: false }); saveFriends(); }
+      if (socket && account && account.id) {
+        socket.emit("addFriendMutual", { myId: account.id, friendId: rawId });
+      }
       document.getElementById("friendIdInput").value = ""; feedbackEl.style.color = "#22c55e"; feedbackEl.textContent = `ID: ${rawId}`; syncFriendsOnlineStatus(); renderFriendsBoard();
     });
     document.getElementById("forgetAllFriendsBtn").addEventListener("click", forgetAllFriends);
