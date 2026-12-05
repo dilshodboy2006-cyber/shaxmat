@@ -14,20 +14,27 @@
     }
     .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
     .screen.active { display: flex; }
+
+    /* Intro ekran — telefon va kompyuterda markazlashgan va qotmaydigan */
     .intro-overlay {
       position: fixed; inset: 0; background: radial-gradient(circle, #27272a 0%, #09090b 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 2000; opacity: 1; transition: opacity 1.5s ease;
+      text-align: center; padding: 20px; z-index: 2000;
+      opacity: 1; transition: opacity 0.6s ease; cursor: pointer;
     }
     .intro-overlay.fade-out { opacity: 0; pointer-events: none; }
-    .intro-overlay.hidden { display: none; }
+    .intro-overlay.hidden { display: none !important; }
     .intro-horse {
-      font-size: 92px; line-height: 1; margin-bottom: 18px; color: #fafafa;
+      font-size: 84px; line-height: 1; margin-bottom: 16px; color: #fafafa;
       filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.35)); animation: horseFloat 2s ease-in-out infinite;
     }
     @keyframes horseFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-8px) scale(1.04); } }
-    .intro-title { font-size: 32px; font-weight: 800; letter-spacing: 2px; color: #ffffff; margin-bottom: 8px; }
-    .intro-sub { font-size: 14px; color: #a1a1aa; }
+    .intro-title {
+      font-size: clamp(22px, 6.5vw, 34px); font-weight: 800; letter-spacing: 1px;
+      color: #ffffff; margin-bottom: 8px; max-width: 92vw; text-align: center;
+    }
+    .intro-sub { font-size: 14px; color: #a1a1aa; text-align: center; }
+
     .card {
       background: #27272a; border: 1px solid #3f3f46; border-radius: 16px; padding: 24px 20px;
       width: 100%; max-width: 420px; text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
@@ -89,10 +96,10 @@
     .friend-meta { font-size: 12px; color: #a1a1aa; font-family: 'Consolas', monospace; }
     .invite-banner { background: #1f2e24; border: 1px solid #22c55e; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #dcfce7; }
     .game-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 480px; }
-    .top-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px; }
-    .top-bar h2 { margin: 0; font-size: 20px; }
-    .top-actions { display: flex; gap: 6px; }
-    #status { margin: 4px 0 8px; font-size: 15px; font-weight: 600; color: #e4e4e7; }
+    .top-bar { display: flex; gap: 6px; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px; flex-wrap: wrap; }
+    .top-bar h2 { margin: 0; font-size: 18px; }
+    .top-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    #status { margin: 4px 0 8px; font-size: 15px; font-weight: 600; color: #e4e4e7; text-align: center; }
     .result-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s; }
     .result-modal.visible { display: flex; opacity: 1; }
     .result-card { background: #27272a; border: 2px solid #52525b; border-radius: 20px; padding: 24px 20px; text-align: center; max-width: 340px; width: 90%; transform: scale(0.85); transition: transform 0.25s; box-shadow: 0 20px 40px rgba(0,0,0,0.6); }
@@ -139,7 +146,7 @@
 </head>
 <body>
 
-  <div id="introOverlay" class="intro-overlay">
+  <div id="introOverlay" class="intro-overlay" title="O'tkazib yuborish uchun bosing">
     <div class="intro-horse">♘</div>
     <div id="introTitle" class="intro-title">SHAXMAT SALTANATI</div>
     <div id="introSub" class="intro-sub">Tayyorlanmoqda...</div>
@@ -309,6 +316,17 @@
     let onlineOpponentName = "";
     let pendingInviteData = null;
 
+    // Intro yopilish funksiyasi (hech qachon qotib qolmaydi)
+    let introDismissed = false;
+    function dismissIntro() {
+      if (introDismissed) return;
+      introDismissed = true;
+      const intro = document.getElementById("introOverlay");
+      if (!intro) return;
+      intro.classList.add("fade-out");
+      setTimeout(() => { intro.classList.add("hidden"); }, 600);
+    }
+
     const texts = {
       uz: {
         introTitle: "SHAXMAT SALTANATI", introSub: "Tayyorlanmoqda...",
@@ -320,7 +338,6 @@
         startPvpBtn: "👥 2 kishilik o'yin", friendsBtn: "🌐 Do'stlar taxtachasi", settingsBtn: "⚙️ Sozlamalar",
         friendsTitle: "👥 Do'stlar", friendsSubtitle: "9 xonali ID orqali do'st qo'shing", friendIdPlaceholder: "9 xonali ID",
         addFriendBtn: "Qo'shish", forgetAllBtn: "🗑️ Barchasini unutish", removeFriendBtn: "Unutish",
-        friendForgotMsg: "o'chirildi.", allFriendsForgotMsg: "Barcha do'stlar unutildi!",
         onlineText: "Onlayn", offlineText: "Oflayn", inviteBtn: "Taklif qilish", invitedMsg: "ga taklif yuborildi!",
         invalidIdMsg: "Faqat 9 ta raqam kiriting!", selfIdMsg: "O'zingizning ID'ingiz!", noFriendsMsg: "Hali do'stlar yo'q.",
         backBtn: "Orqaga", exitBtn: "❌ Ilovadan chiqish", exitConfirm: "Chiqmoqchimisiz?", exitClosedMsg: "Ilova yopildi.",
@@ -348,7 +365,6 @@
         startPvpBtn: "👥 2 Players", friendsBtn: "🌐 Friends Board", settingsBtn: "⚙️ Settings",
         friendsTitle: "👥 Friends", friendsSubtitle: "Add friends by 9-digit ID", friendIdPlaceholder: "9-digit ID",
         addFriendBtn: "Add", forgetAllBtn: "🗑️ Forget All", removeFriendBtn: "Forget",
-        friendForgotMsg: "was removed.", allFriendsForgotMsg: "All friends forgotten!",
         onlineText: "Online", offlineText: "Offline", inviteBtn: "Invite", invitedMsg: "has been invited!",
         invalidIdMsg: "Enter valid 9 digits!", selfIdMsg: "You entered your own ID!", noFriendsMsg: "No friends added.",
         backBtn: "Back", exitBtn: "❌ Exit App", exitConfirm: "Are you sure to exit?", exitClosedMsg: "App exited.",
@@ -376,9 +392,8 @@
         startPvpBtn: "👥 Игра на двоих", friendsBtn: "🌐 Доска друзей", settingsBtn: "⚙️ Настройки",
         friendsTitle: "👥 Друзья", friendsSubtitle: "Добавляйте друзей по 9-значному ID", friendIdPlaceholder: "9-значный ID",
         addFriendBtn: "Добавить", forgetAllBtn: "🗑️ Забыть всех", removeFriendBtn: "Забыть",
-        friendForgotMsg: "удалён.", allFriendsForgotMsg: "Все друзья забыты!",
         onlineText: "Онлайн", offlineText: "Офлайн", inviteBtn: "Пригласить", invitedMsg: "приглашён в игру!",
-        invalidIdMsg: "Введите корректные 9 цифр!", selfIdMsg: "Вы ввели свой ID!", no फ्रेंड्सMsg: "Пока нет друзей.",
+        invalidIdMsg: "Введите корректные 9 цифр!", selfIdMsg: "Вы ввели свой ID!", noFriendsMsg: "Пока нет друзей.",
         backBtn: "Назад", exitBtn: "❌ Выход из приложения", exitConfirm: "Выйти из приложения?", exitClosedMsg: "Приложение закрыто.",
         timeLabel: "Контроль времени:", optBlitz: "⚡ Блиц — 3 мин", optRapid10: "⏱️ Рапид — 10 мин",
         optRapid15: "🕰️ Средний — 15 мин", optUnlimited: "♾️ Без времени", optCustom: "✏️ Ввести вручную",
@@ -397,8 +412,8 @@
     };
 
     function generate9DigitId() { return String(Math.floor(100000000 + Math.random() * 900000000)); }
-    function loadAccount() { try { const raw = localStorage.getItem("chess_account_v6"); return raw ? JSON.parse(raw) : null; } catch { return null; } }
-    function saveAccount(acc) { localStorage.setItem("chess_account_v6", JSON.stringify(acc)); registerUserOnServer(); }
+    function loadAccount() { try { const raw = localStorage.getItem("chess_account_v7"); return raw ? JSON.parse(raw) : null; } catch { return null; } }
+    function saveAccount(acc) { try { localStorage.setItem("chess_account_v7", JSON.stringify(acc)); } catch {} registerUserOnServer(); }
     let account = loadAccount();
 
     function registerUserOnServer() {
@@ -407,9 +422,9 @@
       }
     }
 
-    function loadFriends() { try { const raw = localStorage.getItem("chess_friends_v6"); if (raw !== null) return JSON.parse(raw); } catch {} return []; }
+    function loadFriends() { try { const raw = localStorage.getItem("chess_friends_v7"); if (raw !== null) return JSON.parse(raw); } catch {} return []; }
     let friends = loadFriends();
-    function saveFriends() { localStorage.setItem("chess_friends_v6", JSON.stringify(friends)); }
+    function saveFriends() { try { localStorage.setItem("chess_friends_v7", JSON.stringify(friends)); } catch {} }
     function getCurrentLang() { const val = document.getElementById("langSelect").value; return texts[val] ? val : "uz"; }
 
     function forgetFriend(friendId) {
@@ -454,20 +469,29 @@
     function showScreen(screenId) { document.querySelectorAll(".screen").forEach(sec => sec.classList.remove("active")); document.getElementById(screenId).classList.add("active"); }
 
     let audioCtx = null; let musicEnabled = true; let sfxEnabled = true; let musicTimer = null; let noteIndex = 0;
-    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
-    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
-      if (!sfxEnabled) return; initAudio(); if (!audioCtx) return; const startTime = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-      osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
-      gain.gain.setValueAtTime(volume, startTime); gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(startTime); osc.stop(startTime + duration);
+    function initAudio() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      } catch {}
     }
-    function playIntroSound() { playTone(392.00, 0.14, "triangle", 0.11, 0); playTone(523.25, 0.14, "triangle", 0.11, 0.14); playTone(659.25, 0.16, "triangle", 0.12, 0.28); playTone(783.99, 0.40, "sine", 0.13, 0.44); }
+    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+      if (!sfxEnabled) return;
+      try {
+        initAudio(); if (!audioCtx) return; const startTime = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(volume, startTime); gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(startTime); osc.stop(startTime + duration);
+      } catch {}
+    }
     function playClickSound() { playTone(520, 0.08, "triangle", 0.08, 0); }
     function playMoveSound() { playTone(340, 0.12, "sine", 0.12, 0); }
     function playCaptureSound() { playTone(210, 0.18, "sawtooth", 0.12, 0); }
     function playCheckSound() { playTone(660, 0.14, "square", 0.07, 0); }
-    function playWinFanfare() { playTone(523.25, 0.14, "triangle", 0.14, 0); playTone(659.25, 0.14, "triangle", 0.14, 0.14); playTone(783.99, 0.14, "triangle", 0.14, 0.28); playTone(1046.50, 0.42, "triangle", 0.16, 0.42); playTone(783.99, 0.12, "sine", 0.10, 0.56); playTone(1046.50, 0.50, "triangle", 0.16, 0.68); }
+    function playWinFanfare() { playTone(523.25, 0.14, "triangle", 0.14, 0); playTone(659.25, 0.14, "triangle", 0.14, 0.14); playTone(783.99, 0.14, "triangle", 0.14, 0.28); playTone(1046.50, 0.42, "triangle", 0.16, 0.42); }
     function playLoseSound() { playTone(392.00, 0.22, "sawtooth", 0.09, 0); playTone(349.23, 0.22, "sawtooth", 0.09, 0.22); playTone(311.13, 0.24, "sawtooth", 0.09, 0.44); playTone(261.63, 0.50, "sawtooth", 0.10, 0.68); }
     function playDrawSound() { playTone(440.00, 0.18, "sine", 0.10, 0); playTone(440.00, 0.26, "sine", 0.10, 0.22); }
 
@@ -475,11 +499,14 @@
       if (!musicEnabled || musicTimer) return;
       const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 392.00];
       musicTimer = setInterval(() => {
-        if (!musicEnabled) return; initAudio(); if (!audioCtx) return; const freq = melody[noteIndex % melody.length]; noteIndex++;
-        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
-        osc.type = "sine"; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(0.025, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.55);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.55);
+        if (!musicEnabled) return;
+        try {
+          initAudio(); if (!audioCtx) return; const freq = melody[noteIndex % melody.length]; noteIndex++;
+          const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.025, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.55);
+          osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.55);
+        } catch {}
       }, 650);
     }
     function stopBackgroundMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
@@ -710,8 +737,7 @@
       const iconEl = document.getElementById("resultIcon"); const titleEl = document.getElementById("resultTitle");
       const subEl = document.getElementById("resultSub"); const msgEl = document.getElementById("resultMessage");
       if(endReason==="stalemate"){ iconEl.textContent="🤝"; titleEl.textContent=t.draw; titleEl.style.color="#e2e8f0"; subEl.textContent=t.draw; msgEl.textContent=t.msgDraw; if(playSoundEffect) playDrawSound(); }
-      else if(endReason==="opponentLeft"){ iconEl.textContent="🏆"; titleEl.textContent=t.youWon; titleEl.style.color="#22c55e"; subEl.textContent=onlineOpponentName; msgEl.textContent="Raqib o'yinni tark etdi! Texnik g'alaba."; if(playSoundEffect) playWinFanfare(); }
-      else if(endReason==="opponentForfeit"){ iconEl.textContent="🏆"; titleEl.textContent=t.youWon; titleEl.style.color="#22c55e"; subEl.textContent=onlineOpponentName; msgEl.textContent="Raqib taslim bo'ldi."; if(playSoundEffect) playWinFanfare(); }
+      else if(endReason==="opponentLeft"||endReason==="opponentForfeit"){ iconEl.textContent="🏆"; titleEl.textContent=t.youWon; titleEl.style.color="#22c55e"; subEl.textContent=onlineOpponentName; msgEl.textContent="Raqib o'yinni tark etdi! Texnik g'alaba."; if(playSoundEffect) playWinFanfare(); }
       else {
         const winner = turn==="white"?"black":"white";
         if(vsBot){
@@ -758,7 +784,8 @@
       document.getElementById("langLabel").textContent=t.langLabel; document.getElementById("musicLabel").textContent=t.musicLabel; document.getElementById("sfxLabel").textContent=t.sfxLabel;
       document.getElementById("exitAppBtn").textContent=t.exitBtn; document.getElementById("backFromSettingsBtn").textContent=t.backBtn;
       document.getElementById("resetBtn").textContent=t.reset; document.getElementById("resetBtn").style.display = isOnlineGame?"none":"inline-block";
-      document.getElementById("leaveOnlineBtn").textContent=t.exitMatch; document.getElementById("leaveOnlineBtn").style.display = isOnlineGame?"inline-block":"inline-block";
+      document.getElementById("leaveOnlineBtn").textContent=t.exitMatch; document.getElementById("leaveOnlineBtn").style.display = isOnlineGame?"inline-block":"none";
+      document.getElementById("inviteInGameBtn").textContent=t.inviteBtn; document.getElementById("inviteInGameBtn").style.display = isOnlineGame?"inline-block":"none";
       document.getElementById("modalPlayAgainBtn").textContent=t.playAgain; document.getElementById("modalPlayAgainBtn").style.display = isOnlineGame?"none":"block";
       document.getElementById("modalMenuBtn").textContent=t.home; document.getElementById("homeBtn").textContent=t.home;
       if(isOnlineGame){
@@ -770,7 +797,6 @@
         document.getElementById("gameTitle").textContent=t.gameTitle; document.getElementById("topPlayerLabel").textContent=vsBot?t.botPlayer:t.blackPlayer; document.getElementById("bottomPlayerLabel").textContent=t.whitePlayer;
       }
       document.getElementById("undoMoveBtn").textContent=t.undoBtnText; document.getElementById("historyTitle").textContent=t.historyTitle;
-      document.getElementById("inviteInGameBtn").textContent = t.inviteBtn;
       if(account){ document.getElementById("myNameDisplay").textContent=account.name; document.getElementById("myIdDisplay").textContent=account.id; }
       if(gameOver){
         if(endReason==="stalemate") document.getElementById("status").textContent=t.draw;
@@ -847,12 +873,10 @@
         playCheckSound(); document.getElementById("inviteModalMsg").textContent=`${data.fromName} (ID: ${data.fromId}) sizni shaxmat o'ynashga taklif qildi!`; document.getElementById("incomingInviteModal").classList.add("visible");
       });
       socket.on("inviteError", ()=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent="⚠️ Foydalanuvchi hozir oflayn!"; });
-      socket.on("inviteDeclined", ({declinerName})=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent=`${declinerName} taklifni rad etdi.`; });
+      socket.on("inviteDeclined", ({declinerName})=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent=`${declinerName || "Do'st"} taklifni rad etdi.`; });
       socket.on("onlineGameStart", ({roomId, color, opponentName, timeSeconds})=>{
         vsBot=false; isOnlineGame=true; onlineRoomId=roomId; myOnlineColor=color; onlineOpponentName=opponentName;
         document.getElementById("incomingInviteModal").classList.remove("visible"); document.getElementById("inviteBanner").style.display="none";
-        document.getElementById("leaveOnlineBtn").style.display = "inline-block";
-        document.getElementById("inviteInGameBtn").style.display = "inline-block";
         if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(typeof timeSeconds==="number"?timeSeconds:600);
       });
       socket.on("opponentMove", ({fromR, fromC, toR, toC, promoPiece})=>{
@@ -869,6 +893,7 @@
       });
     }
 
+    document.getElementById("introOverlay").addEventListener("click", () => { dismissIntro(); });
     document.getElementById("acceptInviteBtn").addEventListener("click", ()=>{
       playClickSound(); document.getElementById("incomingInviteModal").classList.remove("visible");
       if(socket && pendingInviteData && account){
@@ -888,8 +913,8 @@
 
     document.getElementById("onboardLangSelect").addEventListener("change", (e)=>{ document.getElementById("langSelect").value=e.target.value; if(account){ account.lang=e.target.value; saveAccount(account); } playClickSound(); updateTexts(); });
     document.getElementById("createAccountBtn").addEventListener("click", ()=>{ const nickInput=document.getElementById("nicknameInput"); const chosenLang=document.getElementById("onboardLangSelect").value; account={id:account&&account.id?account.id:generate9DigitId(), name:nickInput.value.trim()||"O'yinchi", lang:chosenLang}; saveAccount(account); document.getElementById("langSelect").value=chosenLang; playClickSound(); if(musicEnabled) startBackgroundMusic(); updateTexts(); showScreen("menuScreen"); });
-    document.getElementById("startBotBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=true; botDifficulty=document.getElementById("botDifficultySelect").value; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); document.getElementById("leaveOnlineBtn").style.display = "none"; document.getElementById("inviteInGameBtn").style.display = "none"; resetGame(); });
-    document.getElementById("startPvpBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); document.getElementById("leaveOnlineBtn").style.display = "none"; document.getElementById("inviteInGameBtn").style.display = "none"; resetGame(); });
+    document.getElementById("startBotBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=true; botDifficulty=document.getElementById("botDifficultySelect").value; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
+    document.getElementById("startPvpBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
     document.getElementById("botDifficultySelect").addEventListener("change", (e)=>{ botDifficulty=e.target.value; playClickSound(); });
     document.getElementById("friendsBtn").addEventListener("click", ()=>{ playClickSound(); document.getElementById("friendFeedback").textContent=""; syncFriendsOnlineStatus(); renderFriendsBoard(); showScreen("friendsScreen"); });
     document.getElementById("addFriendBtn").addEventListener("click", ()=>{
@@ -901,7 +926,7 @@
       document.getElementById("friendIdInput").value=""; feedbackEl.style.color="#22c55e"; feedbackEl.textContent=`ID: ${rawId}`; syncFriendsOnlineStatus(); renderFriendsBoard();
     });
     document.getElementById("forgetAllFriendsBtn").addEventListener("click", forgetAllFriends); document.getElementById("undoMoveBtn").addEventListener("click", undoMove);
-    document.getElementById("inviteInGameBtn").addEventListener("click", ()=>{ playClickSound(); syncFriendsOnlineStatus(); showScreen("friendsScreen"); });
+    document.getElementById("inviteInGameBtn").addEventListener("click", ()=>{ playClickSound(); syncFriendsOnlineStatus(); renderFriendsBoard(); showScreen("friendsScreen"); });
     document.getElementById("backFromFriendsBtn").addEventListener("click", ()=>{ playClickSound(); showScreen(isOnlineGame ? "gameScreen" : "menuScreen"); });
     document.getElementById("openSettingsBtn").addEventListener("click", ()=>{ playClickSound(); readSelectedTimeSeconds(); showScreen("settingsScreen"); });
     document.getElementById("backFromSettingsBtn").addEventListener("click", ()=>{ playClickSound(); initialSeconds=readSelectedTimeSeconds(); whiteSeconds=initialSeconds; blackSeconds=initialSeconds; updateClockUI(); showScreen("menuScreen"); });
@@ -918,9 +943,12 @@
 
     function goToMenu(){
       if(botTimeoutId){ clearTimeout(botTimeoutId); botTimeoutId=null; }
-      if(isOnlineGame && confirm("O'yindan chiqmoqchimisiz? Raqibga texnik g'alaba beriladi.")) quitOnlineMatch();
+      if(isOnlineGame && confirm("O'yindan chiqmoqchimisiz? Raqibga texnik g'alaba beriladi.")) {
+        gameOver=true; endReason="opponentForfeit"; stopClock();
+        if(socket && onlineRoomId) socket.emit("leaveOnlineGame", {roomId:onlineRoomId});
+      }
       isOnlineGame=false; onlineRoomId=null; pendingPromotion=null; document.getElementById("promotionModal").classList.remove("visible");
-      botThinking=false; playClickSound(); stopClock(); document.getElementById("resultModal").classList.remove("visible"); showScreen("menuScreen");
+      botThinking=false; playClickSound(); stopClock(); document.getElementById("resultModal").classList.remove("visible"); showScreen("menuScreen"); updateTexts();
     }
     document.getElementById("leaveOnlineBtn").addEventListener("click", quitOnlineMatch);
     document.getElementById("homeBtn").addEventListener("click", goToMenu);
@@ -938,13 +966,8 @@
 
     if(account && account.id){ document.getElementById("langSelect").value=account.lang||"uz"; document.getElementById("onboardLangSelect").value=account.lang||"uz"; registerUserOnServer(); updateTexts(); showScreen("menuScreen"); } else { updateTexts(); showScreen("onboardingScreen"); }
 
-    window.addEventListener("load", ()=>{
-      try{ playIntroSound(); } catch{}
-      setTimeout(()=>{
-        const intro = document.getElementById("introOverlay"); intro.classList.add("fade-out");
-        setTimeout(()=>{ intro.classList.add("hidden"); if(musicEnabled && account && account.id){ try{ startBackgroundMusic(); } catch{} } }, 1500);
-      }, 2000);
-    });
+    setTimeout(() => { dismissIntro(); }, 1800);
+    window.addEventListener("load", () => { setTimeout(() => { dismissIntro(); }, 1200); });
   </script>
 </body>
 </html>
