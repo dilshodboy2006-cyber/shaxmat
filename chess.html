@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shaxmat</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: #18181b;
+      color: #f4f4f5;
+      margin: 0;
+      padding: 10px;
+    }
+    .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
+    .screen.active { display: flex; }
+
+    /* Avtomatik Intro Ekrani */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #27272a 0%, #09090b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 1;
+      transition: opacity 1.5s ease;
+    }
+    .intro-overlay.fade-out { opacity: 0; pointer-events: none; }
+    .intro-overlay.hidden { display: none; }
+    .intro-horse {
+      font-size: 92px;
+      line-height: 1;
+      margin-bottom: 18px;
+      color: #fafafa;
+      filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.35));
+      animation: horseFloat 2s ease-in-out infinite;
+    }
+    @keyframes horseFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.04); }
+    }
+    .intro-title {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .intro-sub { font-size: 14px; color: #a1a1aa; }
+
+    .card {
+      background: #27272a; border: 1px solid #3f3f46; border-radius: 16px;
+      padding: 24px 20px; width: 100%; max-width: 420px; text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    .card h1, .card h2 { margin: 0 0 8px; color: #fafafa; }
+    .card h1 { font-size: 28px; }
+    .subtitle { color: #a1a1aa; font-size: 14px; margin-bottom: 16px; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #52525b;
+      background: #18181b; color: #f4f4f5; font-size: 15px; margin-top: 6px;
+    }
+    .add-friend-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .add-friend-row input { margin-top: 0; }
+    .friends-actions-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+    .custom-time-row { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .custom-time-row.visible { display: grid; }
+    .custom-time-box label { font-size: 12px; color: #a1a1aa; display: block; }
+    .custom-time-box input { margin-top: 4px; }
+    .btn {
+      width: 100%; padding: 12px 16px; margin-bottom: 10px; border: none;
+      border-radius: 10px; font-size: 15px; font-weight: 600; cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:last-child { margin-bottom: 0; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #22c55e; color: #09090b; }
+    .btn-accent { background: #3b82f6; color: #ffffff; }
+    .btn-secondary { background: #3f3f46; color: #f4f4f5; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-small { width: auto; padding: 7px 11px; margin-bottom: 0; font-size: 13px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+
+    .bot-box {
+      background: #18181b; border: 1px solid #3f3f46; border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; text-align: left;
+    }
+    .bot-box label { font-size: 13px; color: #a1a1aa; display: block; }
+    .bot-box select { margin-bottom: 10px; }
+
+    .profile-box {
+      background: #18181b; border: 1px solid #3f3f46; border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 16px; display: flex;
+      justify-content: space-between; align-items: center; text-align: left; gap: 10px;
+    }
+    .id-badge {
+      font-family: 'Consolas', monospace; font-size: 16px; font-weight: bold;
+      color: #22c55e; background: #1f2e24; padding: 6px 10px; border-radius: 8px;
+      border: 1px solid #22c55e55; letter-spacing: 1px; cursor: pointer;
+    }
+    .setting-block {
+      padding: 12px 0; border-bottom: 1px solid #3f3f46; display: flex;
+      justify-content: space-between; align-items: center; gap: 12px; text-align: left;
+    }
+    .setting-block:last-of-type { border-bottom: none; margin-bottom: 16px; }
+    .setting-block.column { flex-direction: column; align-items: stretch; }
+    .setting-label { font-size: 15px; font-weight: 500; color: #f4f4f5; }
+    .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #52525b; transition: 0.25s; border-radius: 28px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px;
+      background-color: white; transition: 0.25s; border-radius: 50%;
+    }
+    input:checked + .slider { background-color: #22c55e; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .friends-board {
+      background: #18181b; border: 1px solid #3f3f46; border-radius: 12px; padding: 10px;
+      max-height: 180px; overflow-y: auto; margin-bottom: 16px; text-align: left;
+    }
+    .friend-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px; border-bottom: 1px solid #27272a; gap: 8px;
+    }
+    .friend-item:last-child { border-bottom: none; }
+    .friend-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    .online-dot { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+    .offline-dot { background: #71717a; }
+    .friend-meta { font-size: 12px; color: #a1a1aa; font-family: 'Consolas', monospace; }
+    .invite-banner {
+      background: #1f2e24; border: 1px solid #22c55e; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #dcfce7;
+    }
+
+    .game-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 480px; }
+    .top-bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px; }
+    .top-bar h2 { margin: 0; font-size: 20px; }
+    .top-actions { display: flex; gap: 6px; }
+    #status { margin: 4px 0 8px; font-size: 15px; font-weight: 600; color: #e4e4e7; }
+
+    /* NATIJA, TAKLIF VA PIYODA AYLANISH OYNASI */
+    .result-modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      z-index: 100; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.25s;
+    }
+    .result-modal.visible { display: flex; opacity: 1; }
+    .result-card {
+      background: #27272a; border: 2px solid #52525b; border-radius: 20px; padding: 24px 20px;
+      text-align: center; max-width: 340px; width: 90%; transform: scale(0.85);
+      transition: transform 0.25s; box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    .result-modal.visible .result-card { transform: scale(1); }
+    .result-icon { font-size: 54px; margin-bottom: 10px; animation: bounce 1.1s infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .result-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .result-sub { font-size: 15px; font-weight: 600; color: #e4e4e7; margin-bottom: 6px; }
+    .result-message { color: #a1a1aa; font-size: 13px; margin-bottom: 18px; line-height: 1.4; }
+
+    .promo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+    .promo-choice {
+      background: #18181b; border: 2px solid #3f3f46; border-radius: 10px; padding: 8px 4px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      color: #f4f4f5; transition: transform 0.15s, border-color 0.2s;
+    }
+    .promo-choice:hover { border-color: #22c55e; background: #1f2e24; transform: translateY(-3px); }
+    .promo-symbol { font-size: 32px; line-height: 1; }
+    .promo-name { font-size: 11px; color: #a1a1aa; font-weight: 600; }
+
+    .clock-bar {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      background: #27272a; border: 1px solid #3f3f46; border-radius: 8px; padding: 6px 12px;
+      margin: 4px 0; transition: border-color 0.2s;
+    }
+    .clock-bar.active-clock { border-color: #22c55e; background: #1f2e24; }
+    .clock-bar.low-time { border-color: #ef4444; background: #331c1c; }
+    .player-label { font-size: 14px; font-weight: 600; }
+    .clock-time {
+      font-family: 'Consolas', monospace; font-size: 18px; font-weight: bold;
+      background: #18181b; padding: 3px 10px; border-radius: 6px; color: #fafafa;
+    }
+
+    /* DOSKA VA ICHKI KOORDINATALAR */
+    :root { --sq-size: 52px; --piece-size: 34px; }
+    .board {
+      display: grid; grid-template-columns: repeat(8, var(--sq-size));
+      grid-template-rows: repeat(8, var(--sq-size)); border: 4px solid #78350f;
+      border-radius: 6px; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+    }
+    .cell {
+      width: var(--sq-size); height: var(--sq-size); display: flex; align-items: center;
+      justify-content: center; font-size: var(--piece-size); cursor: pointer;
+      user-select: none; position: relative; line-height: 1;
+    }
+    .light { background: #f0d9b5; color: #111; }
+    .dark { background: #b58863; color: #111; }
+
+    .rank-tag { position: absolute; top: 2px; left: 3px; font-size: 9px; font-weight: 700; pointer-events: none; opacity: 0.85; }
+    .file-tag { position: absolute; bottom: 2px; right: 3px; font-size: 9px; font-weight: 700; pointer-events: none; opacity: 0.85; }
+    .light .rank-tag, .light .file-tag { color: #9c6b43; }
+    .dark .rank-tag, .dark .file-tag { color: #f5e6cf; }
+
+    .selected { outline: 3px solid #22c55e; outline-offset: -3px; }
+    .in-check { background: #ef4444 !important; box-shadow: inset 0 0 0 4px #991b1b; }
+    .valid-move::after {
+      content: ""; width: 15px; height: 15px; background: rgba(34,197,94,0.78);
+      border-radius: 50%; position: absolute; pointer-events: none;
+    }
+    .valid-capture { box-shadow: inset 0 0 0 4px rgba(239,68,68,0.85); }
+
+    /* YURISHLAR TARIXI PANEL VA ORQAGA TUGMASI */
+    .history-panel {
+      width: 100%; max-width: 480px; background: #27272a; border: 1px solid #3f3f46;
+      border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .history-controls { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
+    .history-title { font-size: 13px; font-weight: 600; color: #a1a1aa; }
+    .history-log {
+      display: flex; flex-wrap: wrap; gap: 4px; max-height: 90px; overflow-y: auto;
+      font-family: 'Consolas', monospace; font-size: 13px; background: #18181b;
+      padding: 8px; border-radius: 6px; border: 1px solid #3f3f46;
+    }
+    .history-item { color: #d4d4d8; background: #27272a; padding: 2px 6px; border-radius: 4px; }
+
+    @media (max-width: 520px) {
+      :root { --sq-size: 38px; --piece-size: 24px; }
+      .game-wrap { max-width: 320px; }
+      .rank-tag, .file-tag { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- INTRO -->
+  <div id="introOverlay" class="intro-overlay">
+    <div class="intro-horse">♘</div>
+    <div id="introTitle" class="intro-title">SHAXMAT SALTANATI</div>
+    <div id="introSub" class="intro-sub">Tayyorlanmoqda...</div>
+  </div>
+
+  <!-- ONLAYN TAKLIF MODALI -->
+  <div id="incomingInviteModal" class="result-modal" style="z-index: 180;">
+    <div class="result-card">
+      <div class="result-icon">⚔️</div>
+      <div id="inviteModalTitle" class="result-title" style="font-size: 22px;">O'yinga taklif!</div>
+      <div id="inviteModalMsg" class="result-message" style="font-size: 15px; color: #f4f4f5;">Do'stingiz sizni o'yinga taklif qildi.</div>
+      <button id="acceptInviteBtn" class="btn btn-primary" type="button">✅ Qabul qilish</button>
+      <button id="declineInviteBtn" class="btn btn-danger" type="button">❌ Rad etish</button>
+    </div>
+  </div>
+
+  <!-- PIYODA AYLANISH -->
+  <div id="promotionModal" class="result-modal" style="z-index: 150;">
+    <div class="result-card">
+      <div id="promoTitle" class="result-title" style="font-size: 20px;">Piyoda aylanishi</div>
+      <div id="promoSubtitle" class="result-message" style="margin-bottom: 8px;">Qaysi donaga aylantirasiz?</div>
+      <div id="promoChoices" class="promo-grid"></div>
+    </div>
+  </div>
+
+  <!-- NATIJA -->
+  <div id="resultModal" class="result-modal">
+    <div class="result-card">
+      <div id="resultIcon" class="result-icon">🏆</div>
+      <div id="resultTitle" class="result-title">Siz yutdingiz!</div>
+      <div id="resultSub" class="result-sub">Oqlar yutdi!</div>
+      <div id="resultMessage" class="result-message">Partiya yakunlandi.</div>
+      <button id="modalPlayAgainBtn" class="btn btn-primary" type="button">Yana o'ynash</button>
+      <button id="modalMenuBtn" class="btn btn-secondary" type="button">Menyu</button>
+    </div>
+  </div>
+
+  <!-- 1. AKKOUNT -->
+  <section id="onboardingScreen" class="screen">
+    <div class="card">
+      <h1 id="onboardTitle">♟️ Shaxmat</h1>
+      <p id="onboardSubtitle" class="subtitle">Akkount yarating va 9 xonali ID oling</p>
+      <div class="setting-block column">
+        <label id="onboardLangLabel" class="setting-label" for="onboardLangSelect">Ilova tili:</label>
+        <select id="onboardLangSelect">
+          <option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option>
+        </select>
+      </div>
+      <div class="setting-block column">
+        <label id="nicknameLabel" class="setting-label" for="nicknameInput">Ismingiz (Nik):</label>
+        <input id="nicknameInput" type="text" maxlength="20" placeholder="Masalan: Suxrob" />
+      </div>
+      <button id="createAccountBtn" class="btn btn-primary" type="button">Akkount yaratish</button>
+    </div>
+  </section>
+
+  <!-- 2. MENYU -->
+  <section id="menuScreen" class="screen">
+    <div class="card">
+      <h1 id="menuTitle">♟️ Shaxmat</h1>
+      <p id="menuSubtitle" class="subtitle">Onlayn, do'stlar va AI bot bilan</p>
+      <div class="profile-box">
+        <div>
+          <div id="myNameDisplay" style="font-weight: 700; font-size: 15px;">O'yinchi</div>
+          <div id="myIdLabel" style="font-size: 11px; color: #a1a1aa;">Sizning 9 xonali ID:</div>
+        </div>
+        <div id="myIdDisplay" class="id-badge" title="Nusxalash">000000000</div>
+      </div>
+      <div id="inviteBanner" class="invite-banner" style="display: none;"></div>
+      <div class="bot-box">
+        <label id="botDiffLabel" for="botDifficultySelect">Bot (AI) darajasi:</label>
+        <select id="botDifficultySelect">
+          <option id="optBotEasy" value="easy">🟢 Oson bot</option>
+          <option id="optBotMedium" value="medium" selected>🟡 O'rtacha bot</option>
+          <option id="optBotHard" value="hard">🔴 Qiyin bot (Minimax)</option>
+        </select>
+        <button id="startBotBtn" class="btn btn-accent" type="button">🤖 Bot bilan o'ynash</button>
+      </div>
+      <button id="startPvpBtn" class="btn btn-primary" type="button">👥 2 kishilik o'yin</button>
+      <button id="friendsBtn" class="btn btn-secondary" type="button">🌐 Do'stlar taxtachasi</button>
+      <button id="openSettingsBtn" class="btn btn-secondary" type="button">⚙️ Sozlamalar</button>
+    </div>
+  </section>
+
+  <!-- 3. DO'STLAR -->
+  <section id="friendsScreen" class="screen">
+    <div class="card">
+      <h2 id="friendsTitle">👥 Do'stlar</h2>
+      <p id="friendsSubtitle" class="subtitle">9 xonali ID orqali do'st qo'shing</p>
+      <div class="add-friend-row">
+        <input id="friendIdInput" type="text" inputmode="numeric" maxlength="9" placeholder="9 xonali ID" />
+        <button id="addFriendBtn" class="btn btn-primary btn-small" type="button">Qo'shish</button>
+      </div>
+      <div class="friends-actions-bar">
+        <button id="forgetAllFriendsBtn" class="btn btn-danger btn-small" type="button">🗑️ Barchasini unutish</button>
+      </div>
+      <p id="friendFeedback" style="font-size: 13px; color: #22c55e; min-height: 18px; margin: 0 0 8px;"></p>
+      <div id="friendsList" class="friends-board"></div>
+      <button id="backFromFriendsBtn" class="btn btn-secondary" type="button">Orqaga</button>
+    </div>
+  </section>
+
+  <!-- 4. SOZLAMALAR -->
+  <section id="settingsScreen" class="screen">
+    <div class="card">
+      <h2 id="settingsTitle">⚙️ Sozlamalar</h2>
+      <p id="settingsSubtitle" class="subtitle">Vaqt, til va ovoz</p>
+      <div class="setting-block column">
+        <label id="timeLabel" class="setting-label" for="timeSelect">O'yin vaqti:</label>
+        <select id="timeSelect">
+          <option id="optBlitz" value="180">⚡ Blits — 3 daqiqa</option>
+          <option id="optRapid10" value="600" selected>⏱️ Tezkor — 10 daqiqa</option>
+          <option id="optRapid15" value="900">🕰️ O'rtacha — 15 daqiqa</option>
+          <option id="optUnlimited" value="0">♾️ Cheklovsiz</option>
+          <option id="optCustom" value="custom">✏️ Qo'lda kiritish</option>
+        </select>
+        <div id="customTimeRow" class="custom-time-row">
+          <div class="custom-time-box"><label id="customMinLabel" for="customMinutesInput">Daqiqa</label><input id="customMinutesInput" type="number" min="0" max="180" value="5" /></div>
+          <div class="custom-time-box"><label id="customSecLabel" for="customSecondsInput">Soniya</label><input id="customSecondsInput" type="number" min="0" max="59" value="0" /></div>
+        </div>
+      </div>
+      <div class="setting-block column">
+        <label id="langLabel" class="setting-label" for="langSelect">Ilova tili:</label>
+        <select id="langSelect"><option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option></select>
+      </div>
+      <div class="setting-block">
+        <span id="musicLabel" class="setting-label">🎵 Fon musiqasi</span><label class="switch"><input type="checkbox" id="musicToggle" checked /><span class="slider"></span></label>
+      </div>
+      <div class="setting-block">
+        <span id="sfxLabel" class="setting-label">🔊 Tizim ovozlari</span><label class="switch"><input type="checkbox" id="sfxToggle" checked /><span class="slider"></span></label>
+      </div>
+      <button id="exitAppBtn" class="btn btn-danger" type="button">❌ Ilovadan chiqish</button>
+      <button id="backFromSettingsBtn" class="btn btn-primary" type="button">Orqaga</button>
+    </div>
+  </section>
+
+  <!-- 5. O'YIN EKRANI -->
+  <section id="gameScreen" class="screen">
+    <div class="game-wrap">
+      <div class="top-bar">
+        <h2 id="gameTitle">Shaxmat</h2>
+        <div class="top-actions">
+          <button id="inviteInGameBtn" class="btn-small btn-secondary" type="button">✉️ Taklif</button>
+          <button id="resetBtn" class="btn-small btn-primary" type="button">Qayta</button>
+          <button id="homeBtn" class="btn-small btn-secondary" type="button">Menyu</button>
+        </div>
+      </div>
+      <p id="status">Oqlar navbati</p>
+      <div id="topClockBar" class="clock-bar">
+        <span id="topPlayerLabel" class="player-label">♚ Qoralar</span><span id="topClock" class="clock-time">10:00</span>
+      </div>
+
+      <div class="board" id="board"></div>
+
+      <div id="bottomClockBar" class="clock-bar active-clock">
+        <span id="bottomPlayerLabel" class="player-label">♔ Oqlar</span><span id="bottomClock" class="clock-time">10:00</span>
+      </div>
+
+      <!-- YURISHLAR TARIXI PANEL VA ORQAGA TUGMASI -->
+      <div class="history-panel">
+        <div class="history-controls">
+          <span id="historyTitle" class="history-title">Yurishlar tarixi</span>
+          <button id="undoMoveBtn" class="btn btn-danger btn-small" type="button">↩️ Orqaga qaytarish</button>
+        </div>
+        <div id="historyLog" class="history-log"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* SOCKET.IO ULANISH */
+    const socket = typeof io !== "undefined" ? io() : null;
+    let isOnlineGame = false;
+    let onlineRoomId = null;
+    let myOnlineColor = "white";
+    let onlineOpponentName = "";
+    let pendingInviteData = null;
+
+    const texts = {
+      uz: {
+        introTitle: "SHAXMAT SALTANATI", introSub: "Tayyorlanmoqda...",
+        onboardTitle: "♟️ Shaxmat", onboardSubtitle: "Akkount yarating va 9 xonali ID oling",
+        onboardLangLabel: "Ilova tili:", nicknameLabel: "Ismingiz (Nik):", nicknamePlaceholder: "Masalan: Suxrob",
+        createAccountBtn: "Akkount yaratish", menuTitle: "♟️ Shaxmat", menuSubtitle: "Onlayn, do'stlar va AI bot bilan",
+        myIdLabel: "Sizning 9 xonali ID:", botDiffLabel: "Bot (AI) darajasi:", optBotEasy: "🟢 Oson bot",
+        optBotMedium: "🟡 O'rtacha bot", optBotHard: "🔴 Qiyin bot (Minimax)", startBotBtn: "🤖 Bot bilan o'ynash",
+        startPvpBtn: "👥 2 kishilik o'yin", friendsBtn: "🌐 Do'stlar taxtachasi", settingsBtn: "⚙️ Sozlamalar",
+        friendsTitle: "👥 Do'stlar", friendsSubtitle: "9 xonali ID orqali do'st qo'shing", friendIdPlaceholder: "9 xonali ID",
+        addFriendBtn: "Qo'shish", forgetAllBtn: "🗑️ Barchasini unutish", removeFriendBtn: "Unutish",
+        friendForgotMsg: "o'chirildi.", allFriendsForgotMsg: "Barcha do'stlar unutildi!",
+        onlineText: "Onlayn", offlineText: "Oflayn", inviteBtn: "Taklif qilish", invitedMsg: "ga taklif yuborildi!",
+        invalidIdMsg: "Faqat 9 ta raqam kiriting!", selfIdMsg: "O'zingizning ID'ingiz!", noFriendsMsg: "Hali do'stlar yo'q.",
+        backBtn: "Orqaga", exitBtn: "❌ Ilovadan chiqish", exitConfirm: "Chiqmoqchimisiz?", exitClosedMsg: "Ilova yopildi.",
+        timeLabel: "O'yin vaqti:", optBlitz: "⚡ Blits — 3 daqiqa", optRapid10: "⏱️ Tezkor — 10 daqiqa",
+        optRapid15: "🕰️ O'rtacha — 15 daqiqa", optUnlimited: "♾️ Cheklovsiz", optCustom: "✏️ Qo'lda kiritish",
+        customMinLabel: "Daqiqa", customSecLabel: "Soniya", langLabel: "Ilova tili:", settingsTitle: "⚙️ Sozlamalar",
+        settingsSubtitle: "Vaqt, til va ovoz", musicLabel: "🎵 Fon musiqasi", sfxLabel: "🔊 Tizim ovozlari",
+        gameTitle: "Shaxmat", reset: "Qayta", playAgain: "Yana o'ynash", home: "Menyu",
+        whitePlayer: "♔ Oqlar", blackPlayer: "♚ Qoralar", botPlayer: "🤖 AI Bot (Qoralar)", botThinking: "🤖 Bot o'ylamoqda...",
+        whiteTurn: "Oqlar navbati", blackTurn: "Qoralar navbati", whiteCheck: "⚠️ Oqlarga shox!", blackCheck: "⚠️ Qoralarga shox!",
+        youWon: "Siz yutdingiz!", youLost: "Siz yutqazdingiz!", whiteWon: "Oqlar yutdi!", blackWon: "Qoralar yutdi!",
+        draw: "Durang!", msgBeatBot: "Botni mag'lub etdingiz!", msgLostBot: "Siz yutqazdingiz!",
+        msgPvpWhite: "Oqlar g'alaba qozondi!", msgPvpBlack: "Qoralar g'alaba qozondi!", msgDraw: "Partiya durang.",
+        promoTitle: "Piyoda aylanishi", promoSubtitle: "Qaysi donaga aylantirasiz?",
+        pieceQueen: "Farzin", pieceRook: "To'ra", pieceBishop: "Fil", pieceKnight: "Ot",
+        historyTitle: "Yurishlar tarixi", undoBtnText: "↩️ Orqaga qaytarish"
+      },
+      en: {
+        introTitle: "CHESS REALM", introSub: "Loading...",
+        onboardTitle: "♟️ Chess", onboardSubtitle: "Create an account and get a 9-digit ID",
+        onboardLangLabel: "App Language:", nicknameLabel: "Your Name (Nickname):", nicknamePlaceholder: "e.g. Alex",
+        createAccountBtn: "Create Account", menuTitle: "♟️ Chess", menuSubtitle: "Chess with friends, online & AI bot",
+        myIdLabel: "Your 9-digit ID:", botDiffLabel: "Bot (AI) Difficulty:", optBotEasy: "🟢 Easy Bot",
+        optBotMedium: "🟡 Medium Bot", optBotHard: "🔴 Hard Bot (Minimax)", startBotBtn: "🤖 Play vs Bot",
+        startPvpBtn: "👥 2 Players", friendsBtn: "🌐 Friends Board", settingsBtn: "⚙️ Settings",
+        friendsTitle: "👥 Friends", friendsSubtitle: "Add friends by 9-digit ID", friendIdPlaceholder: "9-digit ID",
+        addFriendBtn: "Add", forgetAllBtn: "🗑️ Forget All", removeFriendBtn: "Forget",
+        friendForgotMsg: "was removed.", allFriendsForgotMsg: "All friends forgotten!",
+        onlineText: "Online", offlineText: "Offline", inviteBtn: "Invite", invitedMsg: "has been invited!",
+        invalidIdMsg: "Enter valid 9 digits!", selfIdMsg: "You entered your own ID!", noFriendsMsg: "No friends added.",
+        backBtn: "Back", exitBtn: "❌ Exit App", exitConfirm: "Are you sure to exit?", exitClosedMsg: "App exited.",
+        timeLabel: "Time Control:", optBlitz: "⚡ Blitz — 3 min", optRapid10: "⏱️ Rapid — 10 min",
+        optRapid15: "🕰️ Med — 15 min", optUnlimited: "♾️ Unlimited", optCustom: "✏️ Custom time",
+        customMinLabel: "Minutes", customSecLabel: "Seconds", langLabel: "App Language:", settingsTitle: "⚙️ Settings",
+        settingsSubtitle: "Time, language and sound", musicLabel: "🎵 Background Music", sfxLabel: "🔊 System Sounds",
+        gameTitle: "Chess", reset: "Restart", playAgain: "Play Again", home: "Menu",
+        whitePlayer: "♔ White", blackPlayer: "♚ Black", botPlayer: "🤖 AI Bot (Black)", botThinking: "Bot is thinking...",
+        whiteTurn: "White's turn", blackTurn: "Black's turn", whiteCheck: "⚠️ White in check!", blackCheck: "⚠️ Black in check!",
+        youWon: "You won!", youLost: "You lost!", whiteWon: "White wins!", blackWon: "Black wins!",
+        draw: "Draw!", msgBeatBot: "You defeated the AI!", msgLostBot: "You lost!",
+        msgPvpWhite: "White won!", msgPvpBlack: "Black won!", msgDraw: "Draw game.",
+        promoTitle: "Pawn Promotion", promoSubtitle: "Choose a piece to promote:",
+        pieceQueen: "Queen", pieceRook: "Rook", pieceBishop: "Bishop", pieceKnight: "Knight",
+        historyTitle: "Move History", undoBtnText: "↩️ Undo Move"
+      },
+      ru: {
+        introTitle: "ШАХМАТНОЕ КОРОЛЕВСТВО", introSub: "Загрузка...",
+        onboardTitle: "♟️ Шахматы", onboardSubtitle: "Создайте аккаунт и получите 9-значный ID",
+        onboardLangLabel: "Язык приложения:", nicknameLabel: "Ваше имя (Ник):", nicknamePlaceholder: "Например: Сухроб",
+        createAccountBtn: "Создать аккаунт", menuTitle: "♟️ Шахматы", menuSubtitle: "Шахматы с друзьями, онлайн и с AI ботом",
+        myIdLabel: "Ваш 9-значный ID:", botDiffLabel: "Уровень бота (AI):", optBotEasy: "🟢 Лёгкий бот",
+        optBotMedium: "🟡 Средний бот", optBotHard: "🔴 Сложный бот (Minimax)", startBotBtn: "🤖 Играть с ботом",
+        startPvpBtn: "👥 Игра на двоих", friendsBtn: "🌐 Доска друзей", settingsBtn: "⚙️ Настройки",
+        friendsTitle: "👥 Друзья", friendsSubtitle: "Добавляйте друзей по 9-значному ID", friendIdPlaceholder: "9-значный ID",
+        addFriendBtn: "Добавить", forgetAllBtn: "🗑️ Забыть всех", removeFriendBtn: "Забыть",
+        friendForgotMsg: "удалён.", allFriendsForgotMsg: "Все друзья забыты!",
+        onlineText: "Онлайн", offlineText: "Офлайн", inviteBtn: "Пригласить", invitedMsg: "приглашён в игру!",
+        invalidIdMsg: "Введите корректные 9 цифр!", selfIdMsg: "Вы ввели свой ID!", noFriendsMsg: "Пока нет друзей.",
+        backBtn: "Назад", exitBtn: "❌ Выход из приложения", exitConfirm: "Выйти из приложения?", exitClosedMsg: "Приложение закрыто.",
+        timeLabel: "Контроль времени:", optBlitz: "⚡ Блиц — 3 мин", optRapid10: "⏱️ Рапид — 10 мин",
+        optRapid15: "🕰️ Средний — 15 мин", optUnlimited: "♾️ Без времени", optCustom: "✏️ Ввести вручную",
+        customMinLabel: "Минуты", customSecLabel: "Секунды", langLabel: "Язык приложения:", settingsTitle: "⚙️ Настройки",
+        settingsSubtitle: "Настройки времени, языка и звука", musicLabel: "🎵 Фоновая музыка", sfxLabel: "🔊 Системные звуки",
+        gameTitle: "Шахматы", reset: "Заново", playAgain: "Играть снова", home: "Меню",
+        whitePlayer: "♔ Белые", blackPlayer: "♚ Чёрные", botPlayer: "🤖 AI Бот (Чёрные)", botThinking: "🤖 Бот думает...",
+        whiteTurn: "Ход белых", blackTurn: "Ход чёрных", whiteCheck: "⚠️ Шах белым!", blackCheck: "⚠️ Шах чёрным!",
+        youWon: "Вы выиграли!", youLost: "Вы проиграли!", whiteWon: "Белые победили!", blackWon: "Чёрные победили!",
+        draw: "Ничья!", msgBeatBot: "Вы обыграли бота!", msgLostBot: "Вы проиграли!",
+        msgPvpWhite: "Белые победили!", msgPvpBlack: "Чёрные победили!", msgDraw: "Партия вничью.",
+        promoTitle: "Превращение пешки", promoSubtitle: "Выберите фигуру:",
+        pieceQueen: "Ферзь", pieceRook: "Ладья", pieceBishop: "Слон", pieceKnight: "Конь",
+        historyTitle: "История ходов", undoBtnText: "↩️ Отменить ход"
+      }
+    };
+
+    function generate9DigitId() { return String(Math.floor(100000000 + Math.random() * 900000000)); }
+    function loadAccount() { try { const raw = localStorage.getItem("chess_account_v5"); return raw ? JSON.parse(raw) : null; } catch { return null; } }
+    function saveAccount(acc) { localStorage.setItem("chess_account_v5", JSON.stringify(acc)); registerUserOnServer(); }
+    let account = loadAccount();
+
+    function registerUserOnServer() {
+      if (socket && account && account.id) {
+        socket.emit("registerUser", { id: account.id, name: account.name });
+      }
+    }
+
+    function loadFriends() {
+      try { const raw = localStorage.getItem("chess_friends_v5"); if (raw !== null) return JSON.parse(raw); } catch {}
+      return [];
+    }
+    let friends = loadFriends();
+    function saveFriends() { localStorage.setItem("chess_friends_v5", JSON.stringify(friends)); }
+
+    function getCurrentLang() { const val = document.getElementById("langSelect").value; return texts[val] ? val : "uz"; }
+
+    function forgetFriend(friendId) { friends = friends.filter(f => f.id !== friendId); saveFriends(); playClickSound(); renderFriendsBoard(); }
+    function forgetAllFriends() { friends = []; saveFriends(); playClickSound(); renderFriendsBoard(); }
+
+    function syncFriendsOnlineStatus() {
+      if (socket && friends.length > 0) {
+        socket.emit("checkOnlineStatus", friends.map(f => f.id));
+      }
+    }
+
+    function renderFriendsBoard() {
+      const t = texts[getCurrentLang()]; const listEl = document.getElementById("friendsList"); listEl.innerHTML = "";
+      if (!friends.length) { listEl.innerHTML = `<p style="color:#a1a1aa;font-size:13px;padding:8px;margin:0;">${t.noFriendsMsg}</p>`; return; }
+      friends.forEach(friend => {
+        const row = document.createElement("div"); row.className = "friend-item";
+        const dotClass = friend.online ? "online-dot" : "offline-dot";
+        const statusLabel = friend.online ? t.onlineText : t.offlineText;
+        row.innerHTML = `<div><span class="status-dot ${dotClass}"></span><strong>${friend.name}</strong> <span style="font-size:12px;color:#a1a1aa;">(${statusLabel})</span><div class="friend-meta">ID: ${friend.id}</div></div>`;
+        const btnsBox = document.createElement("div"); btnsBox.className = "friend-btns";
+        const inviteBtn = document.createElement("button"); inviteBtn.type = "button"; inviteBtn.className = "btn btn-primary btn-small";
+        inviteBtn.textContent = t.inviteBtn; inviteBtn.disabled = !friend.online;
+        inviteBtn.addEventListener("click", () => {
+          playClickSound();
+          if (socket && account) {
+            socket.emit("sendInvite", {
+              toId: friend.id,
+              fromId: account.id,
+              fromName: account.name,
+              timeSeconds: readSelectedTimeSeconds()
+            });
+          }
+          const banner = document.getElementById("inviteBanner");
+          banner.style.display = "block";
+          banner.textContent = `✉️ ${friend.name} ${t.invitedMsg}`;
+          document.getElementById("friendFeedback").style.color = "#22c55e";
+          document.getElementById("friendFeedback").textContent = `✉️ ${friend.name} ${t.invitedMsg}`;
+        });
+        const forgetBtn = document.createElement("button"); forgetBtn.type = "button"; forgetBtn.className = "btn btn-danger btn-small";
+        forgetBtn.textContent = t.removeFriendBtn; forgetBtn.addEventListener("click", () => forgetFriend(friend.id));
+        btnsBox.appendChild(inviteBtn); btnsBox.appendChild(forgetBtn); row.appendChild(btnsBox); listEl.appendChild(row);
+      });
+    }
+
+    function showScreen(screenId) { document.querySelectorAll(".screen").forEach(sec => sec.classList.remove("active")); document.getElementById(screenId).classList.add("active"); }
+
+    let audioCtx = null; let musicEnabled = true; let sfxEnabled = true; let musicTimer = null; let noteIndex = 0;
+    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx && audioCtx.state === "suspended") audioCtx.resume(); }
+    function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+      if (!sfxEnabled) return; initAudio(); if (!audioCtx) return; const startTime = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, startTime);
+      gain.gain.setValueAtTime(volume, startTime); gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(startTime); osc.stop(startTime + duration);
+    }
+    function playIntroSound() { playTone(392.00, 0.14, "triangle", 0.11, 0); playTone(523.25, 0.14, "triangle", 0.11, 0.14); playTone(659.25, 0.16, "triangle", 0.12, 0.28); playTone(783.99, 0.40, "sine", 0.13, 0.44); }
+    function playClickSound() { playTone(520, 0.08, "triangle", 0.08, 0); }
+    function playMoveSound() { playTone(340, 0.12, "sine", 0.12, 0); }
+    function playCaptureSound() { playTone(210, 0.18, "sawtooth", 0.12, 0); }
+    function playCheckSound() { playTone(660, 0.14, "square", 0.07, 0); }
+    function playWinFanfare() { playTone(523.25, 0.14, "triangle", 0.14, 0); playTone(659.25, 0.14, "triangle", 0.14, 0.14); playTone(783.99, 0.14, "triangle", 0.14, 0.28); playTone(1046.50, 0.42, "triangle", 0.16, 0.42); playTone(783.99, 0.12, "sine", 0.10, 0.56); playTone(1046.50, 0.50, "triangle", 0.16, 0.68); }
+    function playLoseSound() { playTone(392.00, 0.22, "sawtooth", 0.09, 0); playTone(349.23, 0.22, "sawtooth", 0.09, 0.22); playTone(311.13, 0.24, "sawtooth", 0.09, 0.44); playTone(261.63, 0.50, "sawtooth", 0.10, 0.68); }
+    function playDrawSound() { playTone(440.00, 0.18, "sine", 0.10, 0); playTone(440.00, 0.26, "sine", 0.10, 0.22); }
+
+    function startBackgroundMusic() {
+      if (!musicEnabled || musicTimer) return;
+      const melody = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 392.00];
+      musicTimer = setInterval(() => {
+        if (!musicEnabled) return; initAudio(); if (!audioCtx) return; const freq = melody[noteIndex % melody.length]; noteIndex++;
+        const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.025, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.55);
+        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.55);
+      }, 650);
+    }
+    function stopBackgroundMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+
+    /* TAYMER */
+    let initialSeconds = 600; let whiteSeconds = 600; let blackSeconds = 600; let clockInterval = null; let endReason = ""; let resultShownForGame = false;
+    function readSelectedTimeSeconds() {
+      const selectVal = document.getElementById("timeSelect").value; const customRow = document.getElementById("customTimeRow");
+      if (selectVal === "custom") {
+        customRow.classList.add("visible");
+        const mins = Math.max(0, Math.min(180, parseInt(document.getElementById("customMinutesInput").value, 10) || 0));
+        const secs = Math.max(0, Math.min(59, parseInt(document.getElementById("customSecondsInput").value, 10) || 0));
+        return mins * 60 + secs;
+      }
+      customRow.classList.remove("visible"); return parseInt(selectVal, 10);
+    }
+    function formatTime(sec) { if (initialSeconds === 0) return "∞"; const m = Math.floor(sec / 60); const s = sec % 60; return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0"); }
+    function updateClockUI() {
+      const isFlipped = isOnlineGame && myOnlineColor === "black";
+      const topSec = isFlipped ? whiteSeconds : blackSeconds;
+      const bottomSec = isFlipped ? blackSeconds : whiteSeconds;
+      const topColor = isFlipped ? "white" : "black";
+      const bottomColor = isFlipped ? "black" : "white";
+
+      document.getElementById("topClock").textContent = formatTime(topSec);
+      document.getElementById("bottomClock").textContent = formatTime(bottomSec);
+
+      const topBar = document.getElementById("topClockBar");
+      const bottomBar = document.getElementById("bottomClockBar");
+      topBar.classList.remove("active-clock", "low-time");
+      bottomBar.classList.remove("active-clock", "low-time");
+
+      if (!gameOver) {
+        if (turn === topColor) {
+          topBar.classList.add("active-clock");
+          if (initialSeconds > 0 && topSec <= 20) topBar.classList.add("low-time");
+        } else if (turn === bottomColor) {
+          bottomBar.classList.add("active-clock");
+          if (initialSeconds > 0 && bottomSec <= 20) bottomBar.classList.add("low-time");
+        }
+      }
+    }
+    function stopClock() { if (clockInterval) { clearInterval(clockInterval); clockInterval = null; } }
+    function startClock() {
+      stopClock(); if (initialSeconds === 0) { updateClockUI(); return; }
+      clockInterval = setInterval(() => {
+        if (gameOver || pendingPromotion) { if (gameOver) stopClock(); return; }
+        if (turn === "white") {
+          whiteSeconds--; if (whiteSeconds <= 0) { whiteSeconds = 0; gameOver = true; endReason = "timeout"; turn = "black"; stopClock(); handleGameEnd(true); renderBoard(); }
+        } else {
+          blackSeconds--; if (blackSeconds <= 0) { blackSeconds = 0; gameOver = true; endReason = "timeout"; turn = "white"; stopClock(); handleGameEnd(true); renderBoard(); }
+        }
+        updateClockUI();
+      }, 1000);
+    }
+
+    /* SHAXMAT MANTIQI VA TARIX (UNDO) VA BOT */
+    const startBoard = [["♜","♞","♝","♛","♚","♝","♞","♜"],["♟","♟","♟","♟","♟","♟","♟","♟"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["♙","♙","♙","♙","♙","♙","♙","♙"],["♖","♘","♗","♕","♔","♗","♘","♖"]];
+    const files = ["a","b","c","d","e","f","g","h"];
+    const pieceSymbolsN = { "♙":"P", "♘":"N", "♗":"B", "♖":"R", "♕":"Q", "♔":"K", "♟":"p", "♞":"n", "♝":"b", "♜":"r", "♛":"q", "♚":"k" };
+
+    let board = []; let turn = "white"; let selected = null; let validMoves = []; let gameOver = false; let checkedKingPos = null; let pendingPromotion = null;
+    let gameState = { castling: { wK: true, wQ: true, bK: true, bQ: true }, enPassant: null };
+    let moveHistory = [];
+
+    let vsBot = false; let botDifficulty = "medium"; let botThinking = false; let botTimeoutId = null;
+
+    function cloneGameState(st) { return { castling: { ...st.castling }, enPassant: st.enPassant ? { ...st.enPassant } : null }; }
+    function isWhite(piece) { return ["♙","♖","♘","♗","♕","♔"].includes(piece); }
+    function isBlack(piece) { return ["♟","♜","♞","♝","♛","♚"].includes(piece); }
+    function getPieceColor(piece) { if (isWhite(piece)) return "white"; if (isBlack(piece)) return "black"; return null; }
+    function isOwnPiece(piece, color) { if (!piece) return false; return color === "white" ? isWhite(piece) : isBlack(piece); }
+    function isEnemyPiece(piece, color) { if (!piece) return false; return color === "white" ? isBlack(piece) : isWhite(piece); }
+    function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+    function findKing(stateBoard, color) {
+      const kingSymbol = color === "white" ? "♔" : "♚";
+      for (let r = 0; r < 8; r++) { for (let c = 0; c < 8; c++) { if (stateBoard[r][c] === kingSymbol) return { r, c }; } }
+      return null;
+    }
+
+    function isSquareAttacked(stateBoard, targetR, targetC, byColor) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const piece = stateBoard[r][c]; if (!piece || getPieceColor(piece) !== byColor) continue;
+          if (piece === "♙" || piece === "♟") { const dir = byColor === "white" ? -1 : 1; if (r + dir === targetR && (c - 1 === targetC || c + 1 === targetC)) return true; }
+          else if (piece === "♘" || piece === "♞") { const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]; for (const [dr, dc] of jumps) { if (r + dr === targetR && c + dc === targetC) return true; } }
+          else if (piece === "♔" || piece === "♚") { if (Math.abs(r - targetR) <= 1 && Math.abs(c - targetC) <= 1) return true; }
+          else {
+            const dirs = []; if (piece === "♖" || piece === "♜" || piece === "♕" || piece === "♛") dirs.push([1,0], [-1,0], [0,1], [0,-1]);
+            if (piece === "♗" || piece === "♝" || piece === "♕" || piece === "♛") dirs.push([1,1], [1,-1], [-1,1], [-1,-1]);
+            for (const [dr, dc] of dirs) {
+              let nr = r + dr; let nc = c + dc;
+              while (inBounds(nr, nc)) { if (nr === targetR && nc === targetC) return true; if (stateBoard[nr][nc]) break; nr += dr; nc += dc; }
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    function isKingInCheck(stateBoard, color) { const kingPos = findKing(stateBoard, color); if (!kingPos) return false; const enemyColor = color === "white" ? "black" : "white"; return isSquareAttacked(stateBoard, kingPos.r, kingPos.c, enemyColor); }
+
+    function getPseudoMoves(stateBoard, r, c, st = gameState) {
+      const piece = stateBoard[r][c]; if (!piece) return []; const color = getPieceColor(piece); const enemyColor = color === "white" ? "black" : "white"; const moves = [];
+      function addSlideMoves(directions) {
+        for (const [dr, dc] of directions) {
+          let nr = r + dr; let nc = c + dc;
+          while (inBounds(nr, nc)) { const target = stateBoard[nr][nc]; if (!target) moves.push({ r: nr, c: nc, capture: false }); else { if (isEnemyPiece(target, color)) moves.push({ r: nr, c: nc, capture: true }); break; } nr += dr; nc += dc; }
+        }
+      }
+      if (piece === "♙" || piece === "♟") {
+        const dir = color === "white" ? -1 : 1; const startRow = color === "white" ? 6 : 1;
+        if (inBounds(r + dir, c) && !stateBoard[r + dir][c]) { moves.push({ r: r + dir, c, capture: false }); if (r === startRow && !stateBoard[r + 2 * dir][c]) moves.push({ r: r + 2 * dir, c, capture: false }); }
+        for (const dc of [-1, 1]) {
+          const nr = r + dir; const nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          if (isEnemyPiece(stateBoard[nr][nc], color)) moves.push({ r: nr, c: nc, capture: true });
+          else if (st.enPassant && st.enPassant.r === nr && st.enPassant.c === nc) { const victim = stateBoard[r][nc]; if (victim === (color === "white" ? "♟" : "♙")) moves.push({ r: nr, c: nc, capture: true, isEnPassant: true }); }
+        }
+      }
+      if (piece === "♖" || piece === "♜") addSlideMoves([[1,0], [-1,0], [0,1], [0,-1]]);
+      if (piece === "♗" || piece === "♝") addSlideMoves([[1,1], [1,-1], [-1,1], [-1,-1]]);
+      if (piece === "♕" || piece === "♛") addSlideMoves([[1,0], [-1,0], [0,1], [0,-1], [1,1], [1,-1], [-1,1], [-1,-1]]);
+      if (piece === "♘" || piece === "♞") {
+        const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of jumps) { const nr = r + dr; const nc = c + dc; if (inBounds(nr, nc) && !isOwnPiece(stateBoard[nr][nc], color)) moves.push({ r: nr, c: nc, capture: isEnemyPiece(stateBoard[nr][nc], color) }); }
+      }
+      if (piece === "♔" || piece === "♚") {
+        for (let dr = -1; dr <= 1; dr++) { for (let dc = -1; dc <= 1; dc++) { if (dr === 0 && dc === 0) continue; const nr = r + dr; const nc = c + dc; if (inBounds(nr, nc) && !isOwnPiece(stateBoard[nr][nc], color)) moves.push({ r: nr, c: nc, capture: isEnemyPiece(stateBoard[nr][nc], color) }); } }
+        const homeRow = color === "white" ? 7 : 0; const rookSym = color === "white" ? "♖" : "♜";
+        const canShort = color === "white" ? st.castling.wK : st.castling.bK; const canLong = color === "white" ? st.castling.wQ : st.castling.bQ;
+        if (r === homeRow && c === 4 && !isSquareAttacked(stateBoard, homeRow, 4, enemyColor)) {
+          if (canShort && stateBoard[homeRow][7] === rookSym && !stateBoard[homeRow][5] && !stateBoard[homeRow][6] && !isSquareAttacked(stateBoard, homeRow, 5, enemyColor) && !isSquareAttacked(stateBoard, homeRow, 6, enemyColor)) moves.push({ r: homeRow, c: 6, capture: false, isCastle: "kingside" });
+          if (canLong && stateBoard[homeRow][0] === rookSym && !stateBoard[homeRow][3] && !stateBoard[homeRow][2] && !stateBoard[homeRow][1] && !isSquareAttacked(stateBoard, homeRow, 3, enemyColor) && !isSquareAttacked(stateBoard, homeRow, 2, enemyColor)) moves.push({ r: homeRow, c: 2, capture: false, isCastle: "queenside" });
+        }
+      }
+      return moves;
+    }
+
+    function simulateMove(stateBoard, st, fromR, fromC, toR, toC, promotedPiece = null) {
+      const nextBoard = stateBoard.map(row => [...row]); const nextState = cloneGameState(st);
+      const movingPiece = nextBoard[fromR][fromC]; const capturedPiece = nextBoard[toR][toC];
+      let wasEnPassant = false; let castlingType = null;
+
+      if ((movingPiece === "♙" || movingPiece === "♟") && st.enPassant && toR === st.enPassant.r && toC === st.enPassant.c && !capturedPiece) {
+        nextBoard[fromR][toC] = ""; wasEnPassant = true;
+      }
+      if ((movingPiece === "♔" || movingPiece === "♚") && Math.abs(toC - fromC) === 2) {
+        if (toC === 6) { nextBoard[fromR][5] = nextBoard[fromR][7]; nextBoard[fromR][7] = ""; castlingType = "kingside"; }
+        else if (toC === 2) { nextBoard[fromR][3] = nextBoard[fromR][0]; nextBoard[fromR][0] = ""; castlingType = "queenside"; }
+      }
+      if (promotedPiece) nextBoard[toR][toC] = promotedPiece;
+      else if (movingPiece === "♙" && toR === 0) nextBoard[toR][toC] = "♕";
+      else if (movingPiece === "♟" && toR === 7) nextBoard[toR][toC] = "♛";
+      else nextBoard[toR][toC] = movingPiece;
+      nextBoard[fromR][fromC] = "";
+
+      nextState.enPassant = null;
+      if (movingPiece === "♙" && fromR === 6 && toR === 4) nextState.enPassant = { r: 5, c: fromC };
+      else if (movingPiece === "♟" && fromR === 1 && toR === 3) nextState.enPassant = { r: 2, c: fromC };
+
+      if (movingPiece === "♔") { nextState.castling.wK = false; nextState.castling.wQ = false; }
+      if (movingPiece === "♚") { nextState.castling.bK = false; nextState.castling.bQ = false; }
+      if ((fromR === 7 && fromC === 7) || (toR === 7 && toC === 7)) nextState.castling.wK = false;
+      if ((fromR === 7 && fromC === 0) || (toR === 7 && toC === 0)) nextState.castling.wQ = false;
+      if ((fromR === 0 && fromC === 7) || (toR === 0 && toC === 7)) nextState.castling.bK = false;
+      if ((fromR === 0 && fromC === 0) || (toR === 0 && toC === 0)) nextState.castling.bQ = false;
+
+      return { board: nextBoard, state: nextState, capturedPiece, wasEnPassant, castlingType, movingPiece };
+    }
+
+    function getLegalMovesForBoard(stateBoard, r, c, st = gameState) {
+      const piece = stateBoard[r][c]; if (!piece) return []; const color = getPieceColor(piece);
+      return getPseudoMoves(stateBoard, r, c, st).filter(m => !isKingInCheck(simulateMove(stateBoard, st, r, c, m.r, m.c).board, color));
+    }
+    function getValidMoves(r, c) { return getLegalMovesForBoard(board, r, c, gameState); }
+    function getAllLegalMoves(stateBoard, color, st = gameState) {
+      const all = []; for (let r = 0; r < 8; r++) { for (let c = 0; c < 8; c++) { if (getPieceColor(stateBoard[r][c]) === color) { for (const m of getLegalMovesForBoard(stateBoard, r, c, st)) all.push({ fromR: r, fromC: c, toR: m.r, toC: m.c, capture: m.capture }); } } }
+      return all;
+    }
+    function hasAnyLegalMove(color) { return getAllLegalMoves(board, color, gameState).length > 0; }
+
+    function getAlgebraicNotation(fromR, fromC, toR, toC, movingPiece, capturedPiece, wasEnPassant, castlingType) {
+      if (castlingType === "kingside") return "O-O";
+      if (castlingType === "queenside") return "O-O-O";
+      const sym = pieceSymbolsN[movingPiece] || "";
+      const isPawn = sym === "P" || sym === "p";
+      const toSquare = files[toC] + (8 - toR);
+      if (isPawn) {
+        if (capturedPiece || wasEnPassant) return files[fromC] + "x" + toSquare;
+        return toSquare;
+      } else {
+        if (capturedPiece || wasEnPassant) return sym.toUpperCase() + "x" + toSquare;
+        return sym.toUpperCase() + toSquare;
+      }
+    }
+
+    function recordMoveHistory(fromR, fromC, toR, toC, movingPiece, capturedPiece, wasEnPassant, castlingType) {
+      const notation = getAlgebraicNotation(fromR, fromC, toR, toC, movingPiece, capturedPiece, wasEnPassant, castlingType);
+      moveHistory.push({ fromR, fromC, toR, toC, boardState: board.map(r => [...r]), gameState: cloneGameState(gameState), turnBefore: turn, notation });
+      updateHistoryUI();
+    }
+
+    function updateHistoryUI() {
+      const logEl = document.getElementById("historyLog"); logEl.innerHTML = "";
+      let fullMoves = [];
+      for (let i = 0; i < moveHistory.length; i += 2) {
+        fullMoves.push(moveHistory[i].notation + (moveHistory[i+1] ? " " + moveHistory[i+1].notation : ""));
+      }
+      fullMoves.forEach((fm, index) => {
+        const item = document.createElement("span"); item.className = "history-item";
+        item.textContent = `${index + 1}. ${fm}`; logEl.appendChild(item);
+      });
+      logEl.scrollTop = logEl.scrollHeight;
+      const undoBtn = document.getElementById("undoMoveBtn");
+      undoBtn.disabled = isOnlineGame || moveHistory.length === 0 || botThinking;
+      if (undoBtn.disabled) { undoBtn.style.opacity = "0.4"; undoBtn.style.cursor = "not-allowed"; }
+      else { undoBtn.style.opacity = "1"; undoBtn.style.cursor = "pointer"; }
+    }
+
+    function undoMove() {
+      if (isOnlineGame || moveHistory.length === 0 || botThinking || pendingPromotion) return;
+      if (botTimeoutId) { clearTimeout(botTimeoutId); botTimeoutId = null; }
+      playClickSound();
+
+      const undoneMove = moveHistory.pop();
+
+      if (moveHistory.length === 0) {
+        board = startBoard.map(row => [...row]);
+        gameState = { castling: { wK: true, wQ: true, bK: true, bQ: true }, enPassant: null };
+        turn = undoneMove ? undoneMove.turnBefore : "white";
+      } else {
+        const prevMove = moveHistory[moveHistory.length - 1];
+        board = prevMove.boardState.map(row => [...row]);
+        gameState = cloneGameState(prevMove.gameState);
+        turn = undoneMove ? undoneMove.turnBefore : (prevMove.turnBefore === "white" ? "black" : "white");
+      }
+
+      selected = null; validMoves = []; gameOver = false; checkedKingPos = null; pendingPromotion = null;
+      document.getElementById("resultModal").classList.remove("visible");
+      resultShownForGame = false;
+      const kingPos = findKing(board, turn);
+      checkedKingPos = isKingInCheck(board, turn) && kingPos ? { r: kingPos.r, c: kingPos.c, color: turn } : null;
+      renderBoard();
+      updateHistoryUI();
+    }
+
+    function openPromotionModal(fromR, fromC, toR, toC, color, hadCapture, movingPiece) {
+      const t = texts[getCurrentLang()];
+      pendingPromotion = { fromR, fromC, toR, toC, color, hadCapture, movingPiece };
+      document.getElementById("promoTitle").textContent = t.promoTitle; document.getElementById("promoSubtitle").textContent = t.promoSubtitle;
+      const choicesEl = document.getElementById("promoChoices"); choicesEl.innerHTML = "";
+      const options = color === "white" ? [{ symbol: "♕", name: t.pieceQueen }, { symbol: "♖", name: t.pieceRook }, { symbol: "♗", name: t.pieceBishop }, { symbol: "♘", name: t.pieceKnight }] : [{ symbol: "♛", name: t.pieceQueen }, { symbol: "♜", name: t.pieceRook }, { symbol: "♝", name: t.pieceBishop }, { symbol: "♞", name: t.pieceKnight }];
+      options.forEach(opt => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "promo-choice";
+        btn.innerHTML = `<span class="promo-symbol">${opt.symbol}</span><span class="promo-name">${opt.name}</span>`;
+        btn.addEventListener("click", () => finishPromotion(opt.symbol)); choicesEl.appendChild(btn);
+      });
+      document.getElementById("promotionModal").classList.add("visible");
+    }
+
+    function finishPromotion(chosenSymbol) {
+      if (!pendingPromotion) return;
+      const { fromR, fromC, toR, toC, hadCapture, movingPiece } = pendingPromotion;
+      pendingPromotion = null; document.getElementById("promotionModal").classList.remove("visible");
+      if (hadCapture) playCaptureSound(); else playMoveSound();
+      const res = simulateMove(board, gameState, fromR, fromC, toR, toC, chosenSymbol);
+      board = res.board; gameState = res.state; selected = null; validMoves = [];
+      recordMoveHistory(fromR, fromC, toR, toC, movingPiece, res.capturedPiece, res.wasEnPassant, res.castlingType);
+
+      if (isOnlineGame && socket && onlineRoomId) {
+        socket.emit("makeMove", { roomId: onlineRoomId, fromR, fromC, toR, toC, promoPiece: chosenSymbol });
+      }
+
+      turn = turn === "white" ? "black" : "white"; evaluateTurnState(); renderBoard(); triggerBotTurnIfNeeded();
+    }
+
+    const pieceValues = { "♙": 100, "♟": 100, "♘": 320, "♞": 320, "♗": 330, "♝": 330, "♖": 500, "♜": 500, "♕": 900, "♛": 900, "♔": 20000, "♚": 20000 };
+    function evaluateBoardForBlack(stateBoard) {
+      let score = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = stateBoard[r][c]; if (!p) continue; const val = pieceValues[p] || 0;
+          const centerBonus = (3.5 - Math.abs(3.5 - r) + 3.5 - Math.abs(3.5 - c)) * 4;
+          if (isBlack(p)) score += val + centerBonus; else score -= (val + centerBonus);
+        }
+      }
+      return score;
+    }
+
+    function minimax(stateBoard, st, depth, alpha, beta, isMaximizingBlack) {
+      const color = isMaximizingBlack ? "black" : "white"; const moves = getAllLegalMoves(stateBoard, color, st);
+      if (depth === 0 || moves.length === 0) { if (moves.length === 0) { if (isKingInCheck(stateBoard, color)) return isMaximizingBlack ? -99999 : 99999; return 0; } return evaluateBoardForBlack(stateBoard); }
+      if (isMaximizingBlack) {
+        let maxEval = -Infinity;
+        for (const m of moves) { const sim = simulateMove(stateBoard, st, m.fromR, m.fromC, m.toR, m.toC); const ev = minimax(sim.board, sim.state, depth - 1, alpha, beta, false); if (ev > maxEval) maxEval = ev; if (ev > alpha) alpha = ev; if (beta <= alpha) break; }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const m of moves) { const sim = simulateMove(stateBoard, st, m.fromR, m.fromC, m.toR, m.toC); const ev = minimax(sim.board, sim.state, depth - 1, alpha, beta, true); if (ev < minEval) minEval = ev; if (ev < beta) beta = ev; if (beta <= alpha) break; }
+        return minEval;
+      }
+    }
+
+    function chooseBotMove() {
+      const moves = getAllLegalMoves(board, "black", gameState); if (moves.length === 0) return null;
+      if (botDifficulty === "easy") return moves[Math.floor(Math.random() * moves.length)];
+      let bestScore = -Infinity; let bestMoves = [];
+      for (const m of moves) {
+        const sim = simulateMove(board, gameState, m.fromR, m.fromC, m.toR, m.toC);
+        const score = botDifficulty === "medium" ? evaluateBoardForBlack(sim.board) + (isKingInCheck(sim.board, "white") ? 45 : 0) : minimax(sim.board, sim.state, 1, -Infinity, Infinity, false);
+        if (score > bestScore) { bestScore = score; bestMoves = [m]; } else if (score === bestScore) bestMoves.push(m);
+      }
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    function triggerBotTurnIfNeeded() {
+      if (!vsBot || gameOver || turn !== "black") { botThinking = false; updateHistoryUI(); return; }
+      botThinking = true; updateTexts(); updateHistoryUI();
+      botTimeoutId = setTimeout(() => {
+        if (!vsBot || gameOver || turn !== "black") { botThinking = false; updateHistoryUI(); return; }
+        const move = chooseBotMove(); botThinking = false; if (!move) return;
+        const movingPiece = board[move.fromR][move.fromC];
+        if (move.capture || board[move.toR][move.toC]) playCaptureSound(); else playMoveSound();
+        const res = simulateMove(board, gameState, move.fromR, move.fromC, move.toR, move.toC);
+        board = res.board; gameState = res.state; selected = null; validMoves = [];
+        recordMoveHistory(move.fromR, move.fromC, move.toR, move.toC, movingPiece, res.capturedPiece, res.wasEnPassant, res.castlingType);
+        turn = "white"; evaluateTurnState(); renderBoard();
+      }, 550);
+    }
+
+    function handleGameEnd(playSoundEffect) {
+      const t = texts[getCurrentLang()]; const modal = document.getElementById("resultModal");
+      const iconEl = document.getElementById("resultIcon"); const titleEl = document.getElementById("resultTitle");
+      const subEl = document.getElementById("resultSub"); const msgEl = document.getElementById("resultMessage");
+      if (endReason === "stalemate") {
+        iconEl.textContent = "🤝"; titleEl.textContent = t.draw; titleEl.style.color = "#e2e8f0"; subEl.textContent = t.draw; msgEl.textContent = t.msgDraw; if (playSoundEffect) playDrawSound();
+      } else if (endReason === "opponentLeft") {
+        iconEl.textContent = "🏆"; titleEl.textContent = t.youWon; titleEl.style.color = "#22c55e"; subEl.textContent = onlineOpponentName; msgEl.textContent = "Raqib o'yinni tark etdi!"; if (playSoundEffect) playWinFanfare();
+      } else {
+        const winner = turn === "white" ? "black" : "white";
+        if (vsBot) {
+          if (winner === "white") { iconEl.textContent = "🏆"; titleEl.textContent = t.youWon; titleEl.style.color = "#22c55e"; subEl.textContent = t.whiteWon; msgEl.textContent = t.msgBeatBot; if (playSoundEffect) playWinFanfare(); }
+          else { iconEl.textContent = "😞"; titleEl.textContent = t.youLost; titleEl.style.color = "#ef4444"; subEl.textContent = t.blackWon; msgEl.textContent = t.msgLostBot; if (playSoundEffect) playLoseSound(); }
+        } else if (isOnlineGame) {
+          if (winner === myOnlineColor) { iconEl.textContent = "🏆"; titleEl.textContent = t.youWon; titleEl.style.color = "#22c55e"; subEl.textContent = winner === "white" ? t.whiteWon : t.blackWon; msgEl.textContent = `${onlineOpponentName} mag'lub etildi!`; if (playSoundEffect) playWinFanfare(); }
+          else { iconEl.textContent = "😞"; titleEl.textContent = t.youLost; titleEl.style.color = "#ef4444"; subEl.textContent = winner === "white" ? t.whiteWon : t.blackWon; msgEl.textContent = `${onlineOpponentName} g'alaba qozondi.`; if (playSoundEffect) playLoseSound(); }
+        } else {
+          if (winner === "white") { iconEl.textContent = "🏆"; titleEl.textContent = t.whiteWon; titleEl.style.color = "#22c55e"; subEl.textContent = t.whiteWon; msgEl.textContent = t.msgPvpWhite; if (playSoundEffect) playWinFanfare(); }
+          else { iconEl.textContent = "🏆"; titleEl.textContent = t.blackWon; titleEl.style.color = "#f59e0b"; subEl.textContent = t.blackWon; msgEl.textContent = t.msgPvpBlack; if (playSoundEffect) playWinFanfare(); }
+        }
+      }
+      if (!resultShownForGame) { resultShownForGame = true; modal.classList.add("visible"); }
+    }
+
+    function evaluateTurnState() {
+      const kingPos = findKing(board, turn); const inCheck = isKingInCheck(board, turn);
+      checkedKingPos = inCheck && kingPos ? { r: kingPos.r, c: kingPos.c, color: turn } : null;
+      if (!hasAnyLegalMove(turn)) { gameOver = true; endReason = inCheck ? "checkmate" : "stalemate"; stopClock(); handleGameEnd(true); }
+      else if (inCheck) playCheckSound();
+    }
+
+    function updateTexts() {
+      const lang = getCurrentLang();
+      const t = texts[lang];
+      document.documentElement.lang = lang;
+      document.title = t.gameTitle;
+
+      document.getElementById("introTitle").textContent = t.introTitle;
+      document.getElementById("introSub").textContent = t.introSub;
+
+      document.getElementById("onboardTitle").textContent = t.onboardTitle;
+      document.getElementById("onboardSubtitle").textContent = t.onboardSubtitle;
+      document.getElementById("onboardLangLabel").textContent = t.onboardLangLabel;
+      document.getElementById("nicknameLabel").textContent = t.nicknameLabel;
+      document.getElementById("nicknameInput").placeholder = t.nicknamePlaceholder;
+      document.getElementById("createAccountBtn").textContent = t.createAccountBtn;
+
+      document.getElementById("menuTitle").textContent = t.menuTitle;
+      document.getElementById("menuSubtitle").textContent = t.menuSubtitle;
+      document.getElementById("myIdLabel").textContent = t.myIdLabel;
+      document.getElementById("botDiffLabel").textContent = t.botDiffLabel;
+
+      const botSelect = document.getElementById("botDifficultySelect");
+      const currentBotVal = botSelect.value;
+      botSelect.innerHTML = `
+        <option value="easy">${t.optBotEasy}</option>
+        <option value="medium">${t.optBotMedium}</option>
+        <option value="hard">${t.optBotHard}</option>
+      `;
+      botSelect.value = currentBotVal;
+
+      document.getElementById("startBotBtn").textContent = t.startBotBtn;
+      document.getElementById("startPvpBtn").textContent = t.startPvpBtn;
+      document.getElementById("friendsBtn").textContent = t.friendsBtn;
+      document.getElementById("openSettingsBtn").textContent = t.settingsBtn;
+      document.getElementById("friendsTitle").textContent = t.friendsTitle;
+      document.getElementById("friendsSubtitle").textContent = t.friendsSubtitle;
+      document.getElementById("friendIdInput").placeholder = t.friendIdPlaceholder;
+      document.getElementById("addFriendBtn").textContent = t.addFriendBtn;
+      document.getElementById("forgetAllFriendsBtn").textContent = t.forgetAllBtn;
+      document.getElementById("backFromFriendsBtn").textContent = t.backBtn;
+      document.getElementById("settingsTitle").textContent = t.settingsTitle;
+      document.getElementById("settingsSubtitle").textContent = t.settingsSubtitle;
+      document.getElementById("timeLabel").textContent = t.timeLabel;
+
+      const timeSelect = document.getElementById("timeSelect");
+      const currentTimeVal = timeSelect.value;
+      timeSelect.innerHTML = `
+        <option value="180">${t.optBlitz}</option>
+        <option value="600">${t.optRapid10}</option>
+        <option value="900">${t.optRapid15}</option>
+        <option value="0">${t.optUnlimited}</option>
+        <option value="custom">${t.optCustom}</option>
+      `;
+      timeSelect.value = currentTimeVal;
+
+      document.getElementById("customMinLabel").textContent = t.customMinLabel;
+      document.getElementById("customSecLabel").textContent = t.customSecLabel;
+      document.getElementById("langLabel").textContent = t.langLabel;
+      document.getElementById("musicLabel").textContent = t.musicLabel;
+      document.getElementById("sfxLabel").textContent = t.sfxLabel;
+      document.getElementById("exitAppBtn").textContent = t.exitBtn;
+      document.getElementById("backFromSettingsBtn").textContent = t.backBtn;
+      document.getElementById("gameTitle").textContent = isOnlineGame ? `🌐 ${onlineOpponentName}` : t.gameTitle;
+      document.getElementById("resetBtn").textContent = t.reset;
+      document.getElementById("resetBtn").style.display = isOnlineGame ? "none" : "inline-block";
+      document.getElementById("modalPlayAgainBtn").textContent = t.playAgain;
+      document.getElementById("modalPlayAgainBtn").style.display = isOnlineGame ? "none" : "block";
+      document.getElementById("modalMenuBtn").textContent = t.home;
+      document.getElementById("homeBtn").textContent = t.home;
+
+      if (isOnlineGame) {
+        const myName = account ? account.name : "Siz";
+        if (myOnlineColor === "white") {
+          document.getElementById("topPlayerLabel").textContent = `♚ ${onlineOpponentName}`;
+          document.getElementById("bottomPlayerLabel").textContent = `♔ ${myName}`;
+        } else {
+          document.getElementById("topPlayerLabel").textContent = `♔ ${onlineOpponentName}`;
+          document.getElementById("bottomPlayerLabel").textContent = `♚ ${myName}`;
+        }
+      } else {
+        document.getElementById("topPlayerLabel").textContent = vsBot ? t.botPlayer : t.blackPlayer;
+        document.getElementById("bottomPlayerLabel").textContent = t.whitePlayer;
+      }
+
+      document.getElementById("undoMoveBtn").textContent = t.undoBtnText;
+      document.getElementById("historyTitle").textContent = t.historyTitle;
+
+      if (account) { document.getElementById("myNameDisplay").textContent = account.name; document.getElementById("myIdDisplay").textContent = account.id; }
+      if (gameOver) {
+        if (endReason === "stalemate") document.getElementById("status").textContent = t.draw;
+        else if (endReason === "opponentLeft") document.getElementById("status").textContent = t.youWon;
+        else document.getElementById("status").textContent = (turn === "white" ? "black" : "white") === "white" ? t.whiteWon : t.blackWon;
+        handleGameEnd(false);
+      } else if (botThinking) document.getElementById("status").textContent = t.botThinking;
+      else if (checkedKingPos) document.getElementById("status").textContent = turn === "white" ? t.whiteCheck : t.blackCheck;
+      else if (isOnlineGame) {
+        document.getElementById("status").textContent = turn === myOnlineColor ? "🟢 Sizning navbatingiz" : `⏳ ${onlineOpponentName} navbati...`;
+      } else document.getElementById("status").textContent = turn === "white" ? t.whiteTurn : t.blackTurn;
+      renderFriendsBoard();
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById("board"); boardEl.innerHTML = "";
+      const isFlipped = isOnlineGame && myOnlineColor === "black";
+
+      for (let visualR = 0; visualR < 8; visualR++) {
+        for (let visualC = 0; visualC < 8; visualC++) {
+          const r = isFlipped ? 7 - visualR : visualR;
+          const c = isFlipped ? 7 - visualC : visualC;
+
+          const cell = document.createElement("div");
+          cell.className = "cell " + ((r + c) % 2 === 0 ? "light" : "dark");
+          if (checkedKingPos && checkedKingPos.r === r && checkedKingPos.c === c) cell.classList.add("in-check");
+          if (selected && selected.r === r && selected.c === c) cell.classList.add("selected");
+          const move = validMoves.find(m => m.r === r && m.c === c);
+          if (move) cell.classList.add(move.capture ? "valid-capture" : "valid-move");
+          if (visualC === 0) { const rankSpan = document.createElement("span"); rankSpan.className = "rank-tag"; rankSpan.textContent = String(8 - r); cell.appendChild(rankSpan); }
+          if (visualR === 7) { const fileSpan = document.createElement("span"); fileSpan.className = "file-tag"; fileSpan.textContent = files[c]; cell.appendChild(fileSpan); }
+          if (board[r][c]) { const pieceSpan = document.createElement("span"); pieceSpan.textContent = board[r][c]; cell.appendChild(pieceSpan); }
+          cell.addEventListener("click", () => onCellClick(r, c)); boardEl.appendChild(cell);
+        }
+      }
+      updateTexts(); updateClockUI();
+    }
+
+    function onCellClick(r, c) {
+      if (gameOver || botThinking || pendingPromotion) return;
+      if (vsBot && turn === "black") return;
+      if (isOnlineGame && turn !== myOnlineColor) return;
+
+      const piece = board[r][c];
+      if (selected) {
+        const move = validMoves.find(m => m.r === r && m.c === c);
+        if (move) {
+          const movingPiece = board[selected.r][selected.c];
+          const hadCapture = Boolean(move.capture || board[r][c]);
+          if ((movingPiece === "♙" && r === 0) || (movingPiece === "♟" && r === 7)) {
+            playClickSound(); openPromotionModal(selected.r, selected.c, r, c, turn, hadCapture, movingPiece); return;
+          }
+          if (hadCapture) playCaptureSound(); else playMoveSound();
+          const res = simulateMove(board, gameState, selected.r, selected.c, r, c);
+          board = res.board; gameState = res.state;
+          recordMoveHistory(selected.r, selected.c, r, c, movingPiece, res.capturedPiece, res.wasEnPassant, res.castlingType);
+
+          if (isOnlineGame && socket && onlineRoomId) {
+            socket.emit("makeMove", { roomId: onlineRoomId, fromR: selected.r, fromC: selected.c, toR: r, toC: c, promoPiece: null });
+          }
+
+          selected = null; validMoves = []; turn = turn === "white" ? "black" : "white"; evaluateTurnState(); renderBoard(); triggerBotTurnIfNeeded(); return;
+        }
+      }
+      if (isOwnPiece(piece, turn)) { playClickSound(); selected = { r, c }; validMoves = getValidMoves(r, c); }
+      else { selected = null; validMoves = []; }
+      renderBoard();
+    }
+
+    function resetGame(customSeconds = null) {
+      if (botTimeoutId) { clearTimeout(botTimeoutId); botTimeoutId = null; }
+      pendingPromotion = null; document.getElementById("promotionModal").classList.remove("visible");
+      botThinking = false; resultShownForGame = false; playClickSound(); moveHistory = [];
+      initialSeconds = customSeconds !== null ? customSeconds : readSelectedTimeSeconds();
+      whiteSeconds = initialSeconds; blackSeconds = initialSeconds;
+      board = startBoard.map(row => [...row]); gameState = { castling: { wK: true, wQ: true, bK: true, bQ: true }, enPassant: null };
+      turn = "white"; selected = null; validMoves = []; gameOver = false; checkedKingPos = null; endReason = "";
+      document.getElementById("resultModal").classList.remove("visible"); renderBoard(); startClock(); updateHistoryUI();
+    }
+
+    /* SOCKET.IO HODISALARI */
+    if (socket) {
+      socket.on("connect", () => {
+        registerUserOnServer();
+        syncFriendsOnlineStatus();
+      });
+
+      socket.on("onlineList", (onlineIds) => {
+        let changed = false;
+        friends.forEach(f => {
+          const isNowOnline = onlineIds.includes(f.id);
+          if (f.online !== isNowOnline) { f.online = isNowOnline; changed = true; }
+        });
+        if (changed) { saveFriends(); renderFriendsBoard(); }
+      });
+
+      socket.on("onlineStatuses", (statuses) => {
+        friends.forEach(f => {
+          if (typeof statuses[f.id] === "boolean") f.online = statuses[f.id];
+        });
+        saveFriends();
+        renderFriendsBoard();
+      });
+
+      socket.on("receiveInvite", (data) => {
+        pendingInviteData = data;
+        playCheckSound();
+        document.getElementById("inviteModalMsg").textContent = `${data.fromName} (ID: ${data.fromId}) sizni shaxmat o'ynashga taklif qildi!`;
+        document.getElementById("incomingInviteModal").classList.add("visible");
+      });
+
+      socket.on("inviteError", () => {
+        const banner = document.getElementById("inviteBanner");
+        banner.style.display = "block";
+        banner.textContent = "⚠️ Foydalanuvchi hozir oflayn!";
+      });
+
+      socket.on("inviteDeclined", ({ declinerName }) => {
+        const banner = document.getElementById("inviteBanner");
+        banner.style.display = "block";
+        banner.textContent = `❌ ${declinerName} taklifni rad etdi.`;
+      });
+
+      socket.on("onlineGameStart", ({ roomId, color, opponentName, opponentId, timeSeconds }) => {
+        vsBot = false;
+        isOnlineGame = true;
+        onlineRoomId = roomId;
+        myOnlineColor = color;
+        onlineOpponentName = opponentName;
+
+        if (opponentId && !friends.some(f => f.id === opponentId)) {
+          friends.push({ id: opponentId, name: opponentName, online: true });
+          saveFriends();
+        }
+
+        document.getElementById("incomingInviteModal").classList.remove("visible");
+        document.getElementById("inviteBanner").style.display = "none";
+        if (musicEnabled) startBackgroundMusic();
+        showScreen("gameScreen");
+        resetGame(typeof timeSeconds === "number" ? timeSeconds : 600);
+      });
+
+      socket.on("opponentMove", ({ fromR, fromC, toR, toC, promoPiece }) => {
+        if (!isOnlineGame || gameOver) return;
+        const movingPiece = board[fromR][fromC];
+        const hadCapture = Boolean(board[toR][toC]);
+        const res = simulateMove(board, gameState, fromR, fromC, toR, toC, promoPiece);
+        if (hadCapture || res.wasEnPassant) playCaptureSound(); else playMoveSound();
+        board = res.board;
+        gameState = res.state;
+        recordMoveHistory(fromR, fromC, toR, toC, movingPiece, res.capturedPiece, res.wasEnPassant, res.castlingType);
+        selected = null;
+        validMoves = [];
+        turn = turn === "white" ? "black" : "white";
+        evaluateTurnState();
+        renderBoard();
+      });
+
+      socket.on("opponentLeft", () => {
+        if (!isOnlineGame || gameOver) return;
+        gameOver = true;
+        endReason = "opponentLeft";
+        stopClock();
+        handleGameEnd(true);
+        renderBoard();
+      });
+    }
+
+    document.getElementById("acceptInviteBtn").addEventListener("click", () => {
+      playClickSound();
+      document.getElementById("incomingInviteModal").classList.remove("visible");
+      if (socket && pendingInviteData && account) {
+        socket.emit("acceptInvite", {
+          roomId: pendingInviteData.roomId,
+          fromId: pendingInviteData.fromId,
+          accepterId: account.id,
+          accepterName: account.name,
+          timeSeconds: pendingInviteData.timeSeconds
+        });
+        pendingInviteData = null;
+      }
+    });
+
+    document.getElementById("declineInviteBtn").addEventListener("click", () => {
+      playClickSound();
+      document.getElementById("incomingInviteModal").classList.remove("visible");
+      if (socket && pendingInviteData && account) {
+        socket.emit("declineInvite", {
+          fromId: pendingInviteData.fromId,
+          declinerName: account.name
+        });
+        pendingInviteData = null;
+      }
+    });
+
+    document.getElementById("myIdDisplay").addEventListener("click", () => {
+      if (account && account.id && navigator.clipboard) {
+        navigator.clipboard.writeText(account.id);
+        playClickSound();
+        const banner = document.getElementById("inviteBanner");
+        banner.style.display = "block";
+        banner.textContent = `📋 ID nusxalandi: ${account.id}`;
+        setTimeout(() => { banner.style.display = "none"; }, 2500);
+      }
+    });
+
+    document.getElementById("onboardLangSelect").addEventListener("change", (e) => {
+      document.getElementById("langSelect").value = e.target.value;
+      if (account) { account.lang = e.target.value; saveAccount(account); }
+      playClickSound(); updateTexts();
+    });
+
+    document.getElementById("createAccountBtn").addEventListener("click", () => {
+      const nickInput = document.getElementById("nicknameInput"); const chosenLang = document.getElementById("onboardLangSelect").value;
+      account = { id: account && account.id ? account.id : generate9DigitId(), name: nickInput.value.trim() || "O'yinchi", lang: chosenLang };
+      saveAccount(account); document.getElementById("langSelect").value = chosenLang; playClickSound();
+      if (musicEnabled) startBackgroundMusic(); updateTexts(); showScreen("menuScreen");
+    });
+
+    document.getElementById("startBotBtn").addEventListener("click", () => { isOnlineGame = false; vsBot = true; botDifficulty = document.getElementById("botDifficultySelect").value; playClickSound(); if (musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
+    document.getElementById("startPvpBtn").addEventListener("click", () => { isOnlineGame = false; vsBot = false; playClickSound(); if (musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
+    document.getElementById("botDifficultySelect").addEventListener("change", (e) => { botDifficulty = e.target.value; playClickSound(); });
+    document.getElementById("friendsBtn").addEventListener("click", () => { playClickSound(); document.getElementById("friendFeedback").textContent = ""; syncFriendsOnlineStatus(); renderFriendsBoard(); showScreen("friendsScreen"); });
+    document.getElementById("addFriendBtn").addEventListener("click", () => {
+      const t = texts[getCurrentLang()]; const rawId = document.getElementById("friendIdInput").value.replace(/\D/g, ""); const feedbackEl = document.getElementById("friendFeedback");
+      if (!/^\d{9}$/.test(rawId)) { feedbackEl.style.color = "#ef4444"; feedbackEl.textContent = t.invalidIdMsg; return; }
+      if (account && rawId === account.id) { feedbackEl.style.color = "#ef4444"; feedbackEl.textContent = t.selfIdMsg; return; }
+      if (!friends.some(f => f.id === rawId)) { friends.push({ id: rawId, name: `Player_${rawId.slice(-4)}`, online: false }); saveFriends(); }
+      document.getElementById("friendIdInput").value = ""; feedbackEl.style.color = "#22c55e"; feedbackEl.textContent = `ID: ${rawId}`; syncFriendsOnlineStatus(); renderFriendsBoard();
+    });
+    document.getElementById("forgetAllFriendsBtn").addEventListener("click", forgetAllFriends);
+    document.getElementById("undoMoveBtn").addEventListener("click", undoMove);
+    document.getElementById("inviteInGameBtn").addEventListener("click", () => { playClickSound(); syncFriendsOnlineStatus(); showScreen("friendsScreen"); });
+    document.getElementById("backFromFriendsBtn").addEventListener("click", () => { playClickSound(); showScreen("menuScreen"); });
+    document.getElementById("openSettingsBtn").addEventListener("click", () => { playClickSound(); readSelectedTimeSeconds(); showScreen("settingsScreen"); });
+    document.getElementById("backFromSettingsBtn").addEventListener("click", () => { playClickSound(); initialSeconds = readSelectedTimeSeconds(); whiteSeconds = initialSeconds; blackSeconds = initialSeconds; updateClockUI(); showScreen("menuScreen"); });
+    document.getElementById("exitAppBtn").addEventListener("click", () => { const t = texts[getCurrentLang()]; playClickSound(); if (confirm(t.exitConfirm)) { stopClock(); stopBackgroundMusic(); window.close(); document.body.innerHTML = `<div style="text-align:center;color:#a1a1aa;font-size:18px;padding:40px;">${t.exitClosedMsg}</div>`; } });
+
+    function goToMenu() {
+      if (botTimeoutId) { clearTimeout(botTimeoutId); botTimeoutId = null; }
+      if (isOnlineGame && socket && onlineRoomId) {
+        socket.emit("leaveOnlineGame", { roomId: onlineRoomId });
+      }
+      isOnlineGame = false;
+      onlineRoomId = null;
+      pendingPromotion = null; document.getElementById("promotionModal").classList.remove("visible");
+      botThinking = false; playClickSound(); stopClock(); document.getElementById("resultModal").classList.remove("visible"); showScreen("menuScreen");
+    }
+    document.getElementById("homeBtn").addEventListener("click", goToMenu);
+    document.getElementById("modalMenuBtn").addEventListener("click", goToMenu);
+    document.getElementById("resetBtn").addEventListener("click", () => resetGame());
+    document.getElementById("modalPlayAgainBtn").addEventListener("click", () => resetGame());
+    document.getElementById("langSelect").addEventListener("change", (e) => { if (account) { account.lang = e.target.value; saveAccount(account); } playClickSound(); updateTexts(); });
+
+    function syncCustomTimePreview() { initialSeconds = readSelectedTimeSeconds(); whiteSeconds = initialSeconds; blackSeconds = initialSeconds; updateClockUI(); }
+    document.getElementById("timeSelect").addEventListener("change", () => { playClickSound(); syncCustomTimePreview(); });
+    document.getElementById("customMinutesInput").addEventListener("input", syncCustomTimePreview);
+    document.getElementById("customSecondsInput").addEventListener("input", syncCustomTimePreview);
+    document.getElementById("musicToggle").addEventListener("change", (e) => { musicEnabled = e.target.checked; playClickSound(); if (musicEnabled) startBackgroundMusic(); else stopBackgroundMusic(); });
+    document.getElementById("sfxToggle").addEventListener("change", (e) => { sfxEnabled = e.target.checked; if (sfxEnabled) playClickSound(); });
+
+    if (account && account.id) {
+      document.getElementById("langSelect").value = account.lang || "uz";
+      document.getElementById("onboardLangSelect").value = account.lang || "uz";
+      registerUserOnServer();
+      updateTexts();
+      showScreen("menuScreen");
+    } else {
+      updateTexts();
+      showScreen("onboardingScreen");
+    }
+
+    window.addEventListener("load", () => {
+      try { playIntroSound(); } catch {}
+      setTimeout(() => {
+        const intro = document.getElementById("introOverlay"); intro.classList.add("fade-out");
+        setTimeout(() => { intro.classList.add("hidden"); if (musicEnabled && account && account.id) { try { startBackgroundMusic(); } catch {} } }, 1500);
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
