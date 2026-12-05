@@ -264,7 +264,7 @@
       <div class="setting-block">
         <span id="sfxLabel" class="setting-label">🔊 Tizim ovozlari</span><label class="switch"><input type="checkbox" id="sfxToggle" checked /><span class="slider"></span></label>
       </div>
-      <button id="exitAppBtn" class="btn btn-danger" type="button">ish</button>
+      <button id="exitAppBtn" class="btn btn-danger" type="button">❌ Ilovadan chiqish</button>
       <button id="backFromSettingsBtn" class="btn btn-primary" type="button">Orqaga</button>
     </div>
   </section>
@@ -378,7 +378,7 @@
         addFriendBtn: "Добавить", forgetAllBtn: "🗑️ Забыть всех", removeFriendBtn: "Забыть",
         friendForgotMsg: "удалён.", allFriendsForgotMsg: "Все друзья забыты!",
         onlineText: "Онлайн", offlineText: "Офлайн", inviteBtn: "Пригласить", invitedMsg: "приглашён в игру!",
-        invalidIdMsg: "Введите корректные 9 цифр!", selfIdMsg: "Вы ввели свой ID!", noFriendsMsg: "Пока нет друзей.",
+        invalidIdMsg: "Введите корректные 9 цифр!", selfIdMsg: "Вы ввели свой ID!", no फ्रेंड्सMsg: "Пока нет друзей.",
         backBtn: "Назад", exitBtn: "❌ Выход из приложения", exitConfirm: "Выйти из приложения?", exitClosedMsg: "Приложение закрыто.",
         timeLabel: "Контроль времени:", optBlitz: "⚡ Блиц — 3 мин", optRapid10: "⏱️ Рапид — 10 мин",
         optRapid15: "🕰️ Средний — 15 мин", optUnlimited: "♾️ Без времени", optCustom: "✏️ Ввести вручную",
@@ -397,8 +397,8 @@
     };
 
     function generate9DigitId() { return String(Math.floor(100000000 + Math.random() * 900000000)); }
-    function loadAccount() { try { const raw = localStorage.getItem("chess_account_v5"); return raw ? JSON.parse(raw) : null; } catch { return null; } }
-    function saveAccount(acc) { localStorage.setItem("chess_account_v5", JSON.stringify(acc)); registerUserOnServer(); }
+    function loadAccount() { try { const raw = localStorage.getItem("chess_account_v6"); return raw ? JSON.parse(raw) : null; } catch { return null; } }
+    function saveAccount(acc) { localStorage.setItem("chess_account_v6", JSON.stringify(acc)); registerUserOnServer(); }
     let account = loadAccount();
 
     function registerUserOnServer() {
@@ -407,9 +407,9 @@
       }
     }
 
-    function loadFriends() { try { const raw = localStorage.getItem("chess_friends_v5"); if (raw !== null) return JSON.parse(raw); } catch {} return []; }
+    function loadFriends() { try { const raw = localStorage.getItem("chess_friends_v6"); if (raw !== null) return JSON.parse(raw); } catch {} return []; }
     let friends = loadFriends();
-    function saveFriends() { localStorage.setItem("chess_friends_v5", JSON.stringify(friends)); }
+    function saveFriends() { localStorage.setItem("chess_friends_v6", JSON.stringify(friends)); }
     function getCurrentLang() { const val = document.getElementById("langSelect").value; return texts[val] ? val : "uz"; }
 
     function forgetFriend(friendId) {
@@ -524,7 +524,7 @@
 
     const startBoard = [["♜","♞","♝","♛","♚","♝","♞","♜"],["♟","♟","♟","♟","♟","♟","♟","♟"],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["","","","","","","",""],["♙","♙","♙","♙","♙","♙","♙","♙"],["♖","♘","♗","♕","♔","♗","♘","♖"]];
     const files = ["a","b","c","d","e","f","g","h"];
-    const pieceSymbolsN = { "♙":"P", "♘":"N", "♗":"B", "♖":"R", "♕":"Q", "♔":"K", "♟":"p", "♞":"n", "♝":"b", "♜":"r", "♛":"q", "♚":"k" };
+    const pieceSymbolsN = { "♙":"P", "♘":"N", "♗":"B", "♖":"R", "♕":"Q", "♔":"K", "♟":"p", "♜":"r", "♞":"n", "♝":"b", "♛":"q", "♚":"k" };
     let board = []; let turn = "white"; let selected = null; let validMoves = []; let gameOver = false; let checkedKingPos = null; let pendingPromotion = null;
     let gameState = { castling: { wK: true, wQ: true, bK: true, bQ: true }, enPassant: null };
     let moveHistory = []; let vsBot = false; let botDifficulty = "medium"; let botThinking = false; let botTimeoutId = null;
@@ -758,7 +758,7 @@
       document.getElementById("langLabel").textContent=t.langLabel; document.getElementById("musicLabel").textContent=t.musicLabel; document.getElementById("sfxLabel").textContent=t.sfxLabel;
       document.getElementById("exitAppBtn").textContent=t.exitBtn; document.getElementById("backFromSettingsBtn").textContent=t.backBtn;
       document.getElementById("resetBtn").textContent=t.reset; document.getElementById("resetBtn").style.display = isOnlineGame?"none":"inline-block";
-      document.getElementById("leaveOnlineBtn").textContent=t.exitMatch; document.getElementById("leaveOnlineBtn").style.display = isOnlineGame?"inline-block":"none";
+      document.getElementById("leaveOnlineBtn").textContent=t.exitMatch; document.getElementById("leaveOnlineBtn").style.display = isOnlineGame?"inline-block":"inline-block";
       document.getElementById("modalPlayAgainBtn").textContent=t.playAgain; document.getElementById("modalPlayAgainBtn").style.display = isOnlineGame?"none":"block";
       document.getElementById("modalMenuBtn").textContent=t.home; document.getElementById("homeBtn").textContent=t.home;
       if(isOnlineGame){
@@ -770,6 +770,7 @@
         document.getElementById("gameTitle").textContent=t.gameTitle; document.getElementById("topPlayerLabel").textContent=vsBot?t.botPlayer:t.blackPlayer; document.getElementById("bottomPlayerLabel").textContent=t.whitePlayer;
       }
       document.getElementById("undoMoveBtn").textContent=t.undoBtnText; document.getElementById("historyTitle").textContent=t.historyTitle;
+      document.getElementById("inviteInGameBtn").textContent = t.inviteBtn;
       if(account){ document.getElementById("myNameDisplay").textContent=account.name; document.getElementById("myIdDisplay").textContent=account.id; }
       if(gameOver){
         if(endReason==="stalemate") document.getElementById("status").textContent=t.draw;
@@ -846,10 +847,12 @@
         playCheckSound(); document.getElementById("inviteModalMsg").textContent=`${data.fromName} (ID: ${data.fromId}) sizni shaxmat o'ynashga taklif qildi!`; document.getElementById("incomingInviteModal").classList.add("visible");
       });
       socket.on("inviteError", ()=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent="⚠️ Foydalanuvchi hozir oflayn!"; });
-      socket.on("inviteDeclined", ({declinerName})=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent=` taklifni rad etdi.`; });
+      socket.on("inviteDeclined", ({declinerName})=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent=`${declinerName} taklifni rad etdi.`; });
       socket.on("onlineGameStart", ({roomId, color, opponentName, timeSeconds})=>{
         vsBot=false; isOnlineGame=true; onlineRoomId=roomId; myOnlineColor=color; onlineOpponentName=opponentName;
         document.getElementById("incomingInviteModal").classList.remove("visible"); document.getElementById("inviteBanner").style.display="none";
+        document.getElementById("leaveOnlineBtn").style.display = "inline-block";
+        document.getElementById("inviteInGameBtn").style.display = "inline-block";
         if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(typeof timeSeconds==="number"?timeSeconds:600);
       });
       socket.on("opponentMove", ({fromR, fromC, toR, toC, promoPiece})=>{
@@ -860,7 +863,10 @@
         board=res.board; gameState=res.state; recordMoveHistory(fromR, fromC, toR, toC, movingPiece, res.capturedPiece, res.wasEnPassant, res.castlingType);
         selected=null; validMoves=[]; turn=turn==="white"?"black":"white"; evaluateTurnState(); renderBoard();
       });
-      socket.on("opponentLeft", ()=>{ if(!isOnlineGame || gameOver) return; gameOver=true; endReason="opponentLeft"; stopClock(); handleGameEnd(true); renderBoard(); });
+      socket.on("opponentLeft", ()=>{
+        if(!isOnlineGame || gameOver) return;
+        gameOver=true; endReason="opponentLeft"; stopClock(); handleGameEnd(true); renderBoard();
+      });
     }
 
     document.getElementById("acceptInviteBtn").addEventListener("click", ()=>{
@@ -882,8 +888,8 @@
 
     document.getElementById("onboardLangSelect").addEventListener("change", (e)=>{ document.getElementById("langSelect").value=e.target.value; if(account){ account.lang=e.target.value; saveAccount(account); } playClickSound(); updateTexts(); });
     document.getElementById("createAccountBtn").addEventListener("click", ()=>{ const nickInput=document.getElementById("nicknameInput"); const chosenLang=document.getElementById("onboardLangSelect").value; account={id:account&&account.id?account.id:generate9DigitId(), name:nickInput.value.trim()||"O'yinchi", lang:chosenLang}; saveAccount(account); document.getElementById("langSelect").value=chosenLang; playClickSound(); if(musicEnabled) startBackgroundMusic(); updateTexts(); showScreen("menuScreen"); });
-    document.getElementById("startBotBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=true; botDifficulty=document.getElementById("botDifficultySelect").value; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
-    document.getElementById("startPvpBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
+    document.getElementById("startBotBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=true; botDifficulty=document.getElementById("botDifficultySelect").value; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); document.getElementById("leaveOnlineBtn").style.display = "none"; document.getElementById("inviteInGameBtn").style.display = "none"; resetGame(); });
+    document.getElementById("startPvpBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); document.getElementById("leaveOnlineBtn").style.display = "none"; document.getElementById("inviteInGameBtn").style.display = "none"; resetGame(); });
     document.getElementById("botDifficultySelect").addEventListener("change", (e)=>{ botDifficulty=e.target.value; playClickSound(); });
     document.getElementById("friendsBtn").addEventListener("click", ()=>{ playClickSound(); document.getElementById("friendFeedback").textContent=""; syncFriendsOnlineStatus(); renderFriendsBoard(); showScreen("friendsScreen"); });
     document.getElementById("addFriendBtn").addEventListener("click", ()=>{
@@ -896,15 +902,17 @@
     });
     document.getElementById("forgetAllFriendsBtn").addEventListener("click", forgetAllFriends); document.getElementById("undoMoveBtn").addEventListener("click", undoMove);
     document.getElementById("inviteInGameBtn").addEventListener("click", ()=>{ playClickSound(); syncFriendsOnlineStatus(); showScreen("friendsScreen"); });
-    document.getElementById("backFromFriendsBtn").addEventListener("click", ()=>{ playClickSound(); showScreen("menuScreen"); });
+    document.getElementById("backFromFriendsBtn").addEventListener("click", ()=>{ playClickSound(); showScreen(isOnlineGame ? "gameScreen" : "menuScreen"); });
     document.getElementById("openSettingsBtn").addEventListener("click", ()=>{ playClickSound(); readSelectedTimeSeconds(); showScreen("settingsScreen"); });
     document.getElementById("backFromSettingsBtn").addEventListener("click", ()=>{ playClickSound(); initialSeconds=readSelectedTimeSeconds(); whiteSeconds=initialSeconds; blackSeconds=initialSeconds; updateClockUI(); showScreen("menuScreen"); });
     document.getElementById("exitAppBtn").addEventListener("click", ()=>{ const t=texts[getCurrentLang()]; playClickSound(); if(confirm(t.exitConfirm)){ stopClock(); stopBackgroundMusic(); window.close(); document.body.innerHTML=`<div style="text-align:center;color:#a1a1aa;font-size:18px;padding:40px;">${t.exitClosedMsg}</div>`; } });
 
     function quitOnlineMatch(){
       if(isOnlineGame && socket && onlineRoomId){
-        gameOver=true; endReason="opponentForfeit"; stopClock(); handleGameEnd(false);
-        socket.emit("leaveOnlineGame", {roomId:onlineRoomId});
+        if(confirm("O'yindan chiqmoqchimisiz? Raqibga texnik g'alaba beriladi.")) {
+          gameOver=true; endReason="opponentForfeit"; stopClock(); handleGameEnd(false);
+          socket.emit("leaveOnlineGame", {roomId:onlineRoomId});
+        }
       }
     }
 

@@ -88,14 +88,14 @@ io.on('connection', (socket) => {
         addMutualFriendship(String(myId).trim(), String(friendId).trim());
     });
 
-    socket.on('removeFriendMutual', ({ myId, friendId }) => {
+    socket.on('removeMutual', ({ myId, friendId }) => {
         if (!myId || !friendId) return;
-        removeMutualFriendship(String(myId), String(friendId));
+        removeMutualFriendship(String(myId).trim(), String(friendId).trim());
     });
 
     socket.on('clearFriendsMutual', ({ myId }) => {
         if (!myId) return;
-        clearAllFriendships(String(myId));
+        clearAllFriendships(String(myId).trim());
     });
 
     socket.on('checkOnlineStatus', (ids) => {
@@ -106,8 +106,8 @@ io.on('connection', (socket) => {
     });
 
     socket.on('sendInvite', ({ toId, fromId, fromName, timeSeconds }) => {
-        const cleanToId = String(toId);
-        const cleanFromId = String(fromId);
+        const cleanToId = String(toId).trim();
+        const cleanFromId = String(fromId).trim();
         const target = onlineUsers.get(cleanToId);
         if (!target) {
             socket.emit('inviteError', { reason: 'offline', toId: cleanToId });
@@ -122,8 +122,8 @@ io.on('connection', (socket) => {
     });
 
     socket.on('acceptInvite', ({ roomId, fromId, accepterId, accepterName, timeSeconds }) => {
-        const cleanFromId = String(fromId);
-        const cleanAccepterId = String(accepterId);
+        const cleanFromId = String(fromId).trim();
+        const cleanAccepterId = String(accepterId).trim();
         const inviter = onlineUsers.get(cleanFromId);
         if (!inviter) {
             socket.emit('inviteError', { reason: 'inviter_offline' });
@@ -134,12 +134,14 @@ io.on('connection', (socket) => {
         const inviterSocket = io.sockets.sockets.get(inviter.socketId);
         if (inviterSocket) inviterSocket.join(roomId);
 
+        activeRooms.set(roomId, { whiteUserId: cleanFromId, blackUserId: cleanAccepterId });
+
         io.to(inviter.socketId).emit('onlineGameStart', { roomId, color: 'white', opponentName: accepterName, timeSeconds });
         socket.emit('onlineGameStart', { roomId, color: 'black', opponentName: inviter.name || "O'yinchi", timeSeconds });
     });
 
     socket.on('declineInvite', ({ fromId, declinerName }) => {
-        const inviter = onlineUsers.get(String(fromId));
+        const inviter = onlineUsers.get(String(fromId).trim());
         if (inviter) io.to(inviter.socketId).emit('inviteDeclined', { declinerName });
     });
 
