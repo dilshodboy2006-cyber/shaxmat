@@ -15,7 +15,6 @@
     .screen { display: none; width: 100%; flex-direction: column; align-items: center; }
     .screen.active { display: flex; }
 
-    /* Intro ekran — telefon va kompyuterda markazlashgan va qotmaydigan */
     .intro-overlay {
       position: fixed; inset: 0; background: radial-gradient(circle, #27272a 0%, #09090b 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -37,18 +36,15 @@
 
     .card {
       background: #27272a; border: 1px solid #3f3f46; border-radius: 16px; padding: 24px 20px;
-      width: 100%; max-width: 420px; text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      width: 100%; max-width: 440px; text-align: center; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
     .card h1, .card h2 { margin: 0 0 8px; color: #fafafa; }
     .card h1 { font-size: 28px; }
     .subtitle { color: #a1a1aa; font-size: 14px; margin-bottom: 16px; }
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="number"], select, input[type="email"], input[type="password"] {
       width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #52525b;
       background: #18181b; color: #f4f4f5; font-size: 15px; margin-top: 6px;
     }
-    .add-friend-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
-    .add-friend-row input { margin-top: 0; }
-    .friends-actions-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
     .custom-time-row { display: none; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .custom-time-row.visible { display: grid; }
     .custom-time-box label { font-size: 12px; color: #a1a1aa; display: block; }
@@ -65,17 +61,350 @@
     .btn-secondary { background: #3f3f46; color: #f4f4f5; }
     .btn-danger { background: #dc2626; color: #ffffff; }
     .btn-small { width: auto; padding: 7px 11px; margin-bottom: 0; font-size: 13px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
-    .bot-box { background: #18181b; border: 1px solid #3f3f46; border-radius: 12px; padding: 12px; margin-bottom: 10px; text-align: left; }
-    .bot-box label { font-size: 13px; color: #a1a1aa; display: block; }
-    .bot-box select { margin-bottom: 10px; }
-    .profile-box {
-      background: #18181b; border: 1px solid #3f3f46; border-radius: 12px; padding: 12px 14px;
-      margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; text-align: left; gap: 10px;
+
+    /* Lobby & Equipment & Profile & Leaderboard & News */
+    .lobby-card {
+      width: 100%; max-width: 440px;
+      background: linear-gradient(180deg, #5a2b1c 0%, #3d1d13 55%, #27130d 100%);
+      border: 2px solid #8b5a2b; border-radius: 20px; padding: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 225, 185, 0.2);
+      display: flex; flex-direction: column; gap: 10px;
     }
-    .id-badge {
-      font-family: 'Consolas', monospace; font-size: 16px; font-weight: bold; color: #22c55e;
-      background: #1f2e24; padding: 6px 10px; border-radius: 8px; border: 1px solid #22c55e55; letter-spacing: 1px; cursor: pointer;
+    .lobby-top-hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(24, 12, 8, 0.72); border: 1px solid #784924; border-radius: 14px; padding: 6px 8px;
     }
+    .hud-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .hud-profile-trigger {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      cursor: pointer; border-radius: 10px; padding: 2px 4px; transition: background 0.15s;
+    }
+    .hud-profile-trigger:hover { background: rgba(255, 255, 255, 0.06); }
+    .hud-avatar-box {
+      position: relative; width: 42px; height: 42px; border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #1d4ed8); border: 2px solid #facc15;
+      display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .hud-lvl-badge {
+      position: absolute; top: -5px; right: -5px; background: #eab308; color: #18181b;
+      font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; border: 1px solid #fef08a;
+    }
+    .hud-user-meta { display: flex; flex-direction: column; min-width: 0; }
+    .hud-user-name { font-size: 13px; font-weight: 700; color: #fff7ed; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-user-id {
+      font-size: 10px; color: #fde68a; font-family: 'Consolas', monospace; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hud-icon-btn {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid #9a6332;
+      background: linear-gradient(180deg, #7c4722, #4f2b12); color: #fff7ed;
+      font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .hud-icon-btn:active { transform: scale(0.95); }
+    .hud-currencies { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .hud-pill {
+      display: flex; align-items: center; gap: 4px; background: #18181b;
+      border: 1px solid #6b4423; border-radius: 999px; padding: 3px 6px 3px 8px;
+      font-size: 12px; font-weight: 700; color: #fafafa;
+    }
+    .lobby-quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .quick-card {
+      position: relative; background: linear-gradient(180deg, #8b4a24, #5b2d13);
+      border: 1px solid #b46b38; border-radius: 12px; padding: 8px 6px; text-align: center;
+      cursor: pointer; transition: transform 0.12s; box-shadow: 0 4px 0 #381908;
+    }
+    .quick-card:active { transform: translateY(2px); }
+    .quick-card.locked-reward {
+      opacity: 0.72; background: linear-gradient(180deg, #4b3223, #2d1b12); border-color: #6b4c35;
+    }
+    .quick-card-title { font-size: 12px; font-weight: 700; color: #fffbeb; margin-top: 2px; }
+    .quick-card-sub { font-size: 10px; color: #fde68a; margin-top: 2px; font-family: 'Consolas', monospace; }
+    .notif-dot {
+      position: absolute; top: -5px; right: -4px; width: 16px; height: 16px; border-radius: 50%;
+      background: #ef4444; color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; border: 1px solid #fecaca;
+    }
+    .mode-banner-btn {
+      width: 100%; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px;
+      padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; text-align: left; transition: transform 0.12s, filter 0.15s;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+    }
+    .mode-banner-btn:hover { filter: brightness(1.05); }
+    .mode-banner-btn:active { transform: translateY(2px); }
+    .mode-friends { background: linear-gradient(90deg, #16a34a, #15803d); }
+    .mode-classic { background: linear-gradient(90deg, #d97706, #b45309); }
+    .mode-quick { background: linear-gradient(90deg, #0d9488, #0f766e); }
+    .mode-bot { background: linear-gradient(90deg, #dc2626, #991b1b); }
+    .mode-news { background: linear-gradient(90deg, #2563eb, #1d4ed8); }
+    .mode-btn-title { font-size: 17px; font-weight: 800; color: #ffffff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+    .mode-btn-sub { font-size: 11px; color: rgba(255, 255, 255, 0.88); margin-top: 2px; }
+    .mode-btn-art { font-size: 28px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
+    .mode-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mode-split-grid .mode-banner-btn { padding: 11px 12px; }
+    .mode-split-grid .mode-btn-title { font-size: 15px; }
+    .bot-inline-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(24, 24, 27, 0.78); border: 1px solid #784924; border-radius: 10px; padding: 6px 10px;
+    }
+    .bot-inline-bar label { font-size: 12px; color: #fde68a; font-weight: 600; margin: 0; }
+    .bot-inline-bar select { width: auto; min-width: 145px; margin-top: 0; padding: 5px 8px; font-size: 12px; }
+    .chest-slots-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .chest-slot {
+      position: relative; background: rgba(24, 12, 8, 0.78); border: 1px solid #8b5a2b;
+      border-radius: 10px; padding: 8px 4px; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 74px;
+      transition: transform 0.12s, border-color 0.2s, background 0.2s;
+    }
+    .chest-slot:active { transform: scale(0.96); }
+    .chest-slot.ready-slot {
+      border-color: #22c55e;
+      background: rgba(34, 197, 94, 0.16);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.25);
+    }
+    .chest-slot.claimed-slot {
+      opacity: 0.7;
+      border-color: #52525b;
+    }
+    .chest-slot-icon { font-size: 24px; line-height: 1.1; }
+    .chest-slot-label { font-size: 10px; font-weight: 700; color: #fde68a; margin-top: 3px; }
+    .chest-slot-timer { font-size: 10px; font-family: 'Consolas', monospace; color: #a1a1aa; margin-top: 1px; }
+    .chest-slot.ready-slot .chest-slot-timer { color: #86efac; font-weight: 700; }
+
+    .bottom-nav-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: linear-gradient(180deg, #3b1c12, #220f09); border: 1px solid #8b5a2b;
+      border-radius: 14px; padding: 6px; margin-top: 2px;
+    }
+    .bottom-nav-btn {
+      position: relative; background: transparent; border: none; border-radius: 10px;
+      padding: 6px 2px; color: #d6d3d1; cursor: pointer; display: flex;
+      flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700;
+    }
+    .bottom-nav-btn.active-nav { background: rgba(250, 204, 21, 0.16); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.45); }
+    .bottom-nav-icon { font-size: 18px; line-height: 1; }
+
+    /* Friends Panel */
+    .friends-box {
+      background: rgba(24, 12, 8, 0.88); border: 1px solid #8b5a2b; border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px; text-align: left;
+    }
+    .friends-invite-row { display: flex; gap: 6px; }
+    .friends-invite-row input { margin-top: 0; font-size: 13px; padding: 8px 10px; }
+
+    /* News Feed Styles */
+    .news-filter-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: rgba(20, 9, 5, 0.85); border: 1px solid #784924; border-radius: 12px; padding: 4px;
+    }
+    .news-filter-btn {
+      border: none; border-radius: 9px; padding: 7px 6px; font-size: 12px; font-weight: 800;
+      cursor: pointer; background: transparent; color: #d6d3d1; transition: 0.15s;
+    }
+    .news-filter-btn.active {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff;
+    }
+    .news-feed-list {
+      display: flex; flex-direction: column; gap: 8px;
+      max-height: 390px; overflow-y: auto; padding-right: 2px; text-align: left;
+    }
+    .news-item-card {
+      background: rgba(24, 12, 8, 0.88); border: 1px solid #784924; border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .news-item-card.ad-card {
+      border-color: #f59e0b; background: linear-gradient(180deg, rgba(120, 53, 15, 0.45), rgba(24, 12, 8, 0.92));
+    }
+    .news-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .news-badge {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: #2563eb; color: #ffffff; text-transform: uppercase;
+    }
+    .news-badge.ad-badge { background: #f59e0b; color: #18181b; }
+    .news-date { font-size: 10px; color: #a1a1aa; font-family: 'Consolas', monospace; }
+    .news-item-title { font-size: 14px; font-weight: 800; color: #ffffff; }
+    .news-item-body { font-size: 12px; color: #e4e4e7; line-height: 1.45; margin: 0; }
+    .news-item-footer { display: flex; justify-content: flex-end; margin-top: 2px; }
+    .news-action-link {
+      background: #22c55e; color: #09090b; border: none; border-radius: 8px;
+      padding: 6px 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .news-action-link.claimed-btn {
+      background: #3f3f46; color: #d4d4d8;
+    }
+
+    /* Leaderboard List Styles */
+    .lb-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 360px; overflow-y: auto; padding-right: 2px;
+    }
+    .lb-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(24, 12, 8, 0.85); border: 1px solid #784924;
+      border-radius: 12px; padding: 8px 10px; text-align: left;
+    }
+    .lb-row.lb-me {
+      border-color: #22c55e; background: rgba(34, 197, 94, 0.16);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.22);
+    }
+    .lb-rank-badge {
+      width: 30px; height: 30px; border-radius: 8px;
+      background: #27272a; border: 1px solid #52525b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; color: #fde68a; flex-shrink: 0;
+    }
+    .lb-rank-1 { background: linear-gradient(135deg, #facc15, #ca8a04); color: #18181b; border-color: #fef08a; }
+    .lb-rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; border-color: #f8fafc; }
+    .lb-rank-3 { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fffbeb; border-color: #fde68a; }
+    .lb-player-info { flex: 1; min-width: 0; }
+    .lb-player-name { font-size: 13px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-player-sub { font-size: 10px; color: #d6d3d1; font-family: 'Consolas', monospace; }
+    .lb-lvl-pill {
+      background: linear-gradient(180deg, #eab308, #ca8a04); color: #18181b;
+      font-size: 12px; font-weight: 900; padding: 4px 9px; border-radius: 999px;
+      border: 1px solid #fef08a; flex-shrink: 0;
+    }
+
+    /* Profile Screen Styles */
+    .profile-hero-card {
+      background: rgba(24, 12, 8, 0.82); border: 1px solid #8b5a2b; border-radius: 14px;
+      padding: 12px; display: flex; align-items: center; gap: 12px;
+    }
+    .profile-big-avatar {
+      position: relative; width: 66px; height: 66px; border-radius: 14px;
+      background: linear-gradient(135deg, #38bdf8, #1d4ed8); border: 3px solid #facc15;
+      display: flex; align-items: center; justify-content: center; font-size: 34px; flex-shrink: 0;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .profile-hero-info { flex: 1; min-width: 0; text-align: left; }
+    .profile-name-row { display: flex; align-items: center; gap: 6px; }
+    .profile-hero-name { font-size: 16px; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .edit-nick-btn {
+      background: #3b82f6; color: #ffffff; border: none; border-radius: 6px;
+      padding: 2px 7px; font-size: 12px; cursor: pointer; font-weight: 700; flex-shrink: 0;
+    }
+    .profile-hero-sub { font-size: 11px; color: #fde68a; font-family: 'Consolas', monospace; margin-top: 2px; }
+    .profile-rank-text { font-size: 12px; font-weight: 700; color: #e4e4e7; margin-top: 4px; }
+    .profile-xp-wrap { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .profile-xp-bar {
+      flex: 1; height: 9px; background: #18181b; border-radius: 999px;
+      overflow: hidden; border: 1px solid #52525b;
+    }
+    .profile-xp-fill {
+      height: 100%; background: linear-gradient(90deg, #facc15, #f59e0b);
+      width: 0%; transition: width 0.25s;
+    }
+    .profile-lvl-star {
+      background: #eab308; color: #18181b; font-size: 11px; font-weight: 900;
+      padding: 2px 7px; border-radius: 8px; flex-shrink: 0;
+    }
+    .profile-tabs-3 {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: rgba(20, 9, 5, 0.85); border: 1px solid #784924; border-radius: 12px; padding: 4px;
+    }
+    .profile-tab-btn {
+      border: none; border-radius: 9px; padding: 8px 6px; font-size: 12px; font-weight: 800;
+      cursor: pointer; background: transparent; color: #d6d3d1; transition: 0.15s;
+    }
+    .profile-tab-btn.active {
+      background: linear-gradient(180deg, #f59e0b, #b45309); color: #18181b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .profile-info-panel {
+      display: flex; flex-direction: column; gap: 8px; text-align: left;
+    }
+    .profile-equipped-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    }
+    .profile-mini-box {
+      background: rgba(24, 12, 8, 0.82); border: 1px solid #784924; border-radius: 12px;
+      padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .profile-mini-title { font-size: 13px; font-weight: 800; color: #fffbeb; }
+    .profile-mini-tag { font-size: 10px; color: #fde68a; font-weight: 700; }
+    .profile-stats-box {
+      background: rgba(24, 12, 8, 0.82); border: 1px solid #784924; border-radius: 12px;
+      padding: 12px; display: flex; flex-direction: column; gap: 6px; font-size: 13px;
+    }
+    .profile-stat-line { display: flex; justify-content: space-between; color: #f4f4f5; }
+    .profile-stat-val { font-weight: 800; color: #fde68a; }
+    .avatar-piece-glyph {
+      font-size: 34px; line-height: 1; display: inline-block;
+    }
+    .frame-swatch-box {
+      width: 54px; height: 54px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65); border: 4px solid #38bdf8;
+      margin: 4px auto;
+    }
+
+    /* Equipment Grid Styles */
+    .equip-header-title {
+      font-size: 19px; font-weight: 800; color: #fffbeb; text-align: center; padding: 4px 0 2px;
+    }
+    .equip-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(20, 9, 5, 0.85); border: 1px solid #784924; border-radius: 12px; padding: 4px;
+    }
+    .equip-tab-btn {
+      border: none; border-radius: 9px; padding: 9px 10px; font-size: 13px; font-weight: 800;
+      cursor: pointer; background: transparent; color: #d6d3d1; transition: 0.15s;
+    }
+    .equip-tab-btn.active {
+      background: linear-gradient(180deg, #f59e0b, #b45309); color: #18181b;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .equip-notice {
+      background: rgba(24, 24, 27, 0.85); border: 1px solid #8b5a2b; border-radius: 10px;
+      padding: 7px 10px; font-size: 12px; color: #fef08a; text-align: center; min-height: 30px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .equip-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      max-height: 410px; overflow-y: auto; padding-right: 2px;
+    }
+    .equip-item-card {
+      position: relative; border-radius: 12px; padding: 8px 6px;
+      background: linear-gradient(180deg, #7c421e, #4a230d);
+      border: 2px solid #9a5b2e; display: flex; flex-direction: column;
+      align-items: center; justify-content: space-between; gap: 6px;
+      box-shadow: 0 4px 0 #2b1205;
+    }
+    .equip-item-card.rarity-rare {
+      background: linear-gradient(180deg, #854d0e, #451a03); border-color: #f59e0b;
+    }
+    .equip-item-card.rarity-epic {
+      background: linear-gradient(180deg, #881337, #4c0519); border-color: #fb7185;
+    }
+    .equip-item-card.rarity-legendary {
+      background: linear-gradient(180deg, #1d4ed8, #172554); border-color: #38bdf8;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35), 0 4px 0 #0f172a;
+    }
+    .equip-item-card.equipped {
+      border-color: #22c55e; box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.45), 0 4px 0 #14532d;
+    }
+    .using-ribbon {
+      background: #22c55e; color: #052e16; font-size: 9px; font-weight: 900;
+      letter-spacing: 0.5px; padding: 2px 7px; border-radius: 999px; text-transform: uppercase;
+    }
+    .equip-name { font-size: 11px; font-weight: 800; color: #ffffff; text-align: center; line-height: 1.25; }
+    .equip-rarity { font-size: 9px; font-weight: 700; color: #fde68a; letter-spacing: 0.5px; }
+    .equip-item-card.rarity-legendary .equip-rarity { color: #7dd3fc; }
+    .equip-preview-pair {
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      background: rgba(9, 9, 11, 0.45); border-radius: 10px; padding: 6px 4px; width: 100%;
+    }
+    .preview-piece { font-size: 24px; line-height: 1; }
+    .equip-action-btn {
+      width: 100%; border: none; border-radius: 8px; padding: 6px 4px;
+      font-size: 11px; font-weight: 800; cursor: pointer; transition: transform 0.1s, filter 0.15s;
+    }
+    .equip-action-btn:active { transform: scale(0.96); }
+    .btn-buy-coin { background: linear-gradient(180deg, #facc15, #ca8a04); color: #18181b; }
+    .btn-buy-gem { background: linear-gradient(180deg, #38bdf8, #0284c7); color: #09090b; }
+    .btn-use-skin { background: #22c55e; color: #09090b; }
+    .btn-using-skin { background: #3f3f46; color: #d4d4d8; cursor: default; }
+
     .setting-block { padding: 12px 0; border-bottom: 1px solid #3f3f46; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; }
     .setting-block:last-of-type { border-bottom: none; margin-bottom: 16px; }
     .setting-block.column { flex-direction: column; align-items: stretch; }
@@ -86,15 +415,7 @@
     .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: 0.25s; border-radius: 50%; }
     input:checked + .slider { background-color: #22c55e; }
     input:checked + .slider:before { transform: translateX(22px); }
-    .friends-board { background: #18181b; border: 1px solid #3f3f46; border-radius: 12px; padding: 10px; max-height: 180px; overflow-y: auto; margin-bottom: 16px; text-align: left; }
-    .friend-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #27272a; gap: 8px; }
-    .friend-item:last-child { border-bottom: none; }
-    .friend-btns { display: flex; gap: 6px; flex-shrink: 0; }
-    .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
-    .online-dot { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-    .offline-dot { background: #71717a; }
-    .friend-meta { font-size: 12px; color: #a1a1aa; font-family: 'Consolas', monospace; }
-    .invite-banner { background: #1f2e24; border: 1px solid #22c55e; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; color: #dcfce7; }
+    .invite-banner { background: #1f2e24; border: 1px solid #22c55e; border-radius: 10px; padding: 8px 12px; font-size: 12px; color: #dcfce7; }
     .game-wrap { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 480px; }
     .top-bar { display: flex; gap: 6px; align-items: center; justify-content: space-between; width: 100%; margin-bottom: 6px; flex-wrap: wrap; }
     .top-bar h2 { margin: 0; font-size: 18px; }
@@ -119,15 +440,41 @@
     .clock-bar.low-time { border-color: #ef4444; background: #331c1c; }
     .player-label { font-size: 14px; font-weight: 600; }
     .clock-time { font-family: 'Consolas', monospace; font-size: 18px; font-weight: bold; background: #18181b; padding: 3px 10px; border-radius: 6px; color: #fafafa; }
-    :root { --sq-size: 52px; --piece-size: 34px; }
-    .board { display: grid; grid-template-columns: repeat(8, var(--sq-size)); grid-template-rows: repeat(8, var(--sq-size)); border: 4px solid #78350f; border-radius: 6px; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,0.5); }
-    .cell { width: var(--sq-size); height: var(--sq-size); display: flex; align-items: center; justify-content: center; font-size: var(--piece-size); cursor: pointer; user-select: none; position: relative; line-height: 1; }
-    .light { background: #f0d9b5; color: #111; }
-    .dark { background: #b58863; color: #111; }
+
+    :root {
+      --sq-size: 52px; --piece-size: 34px;
+      --board-light: #f0d9b5; --board-dark: #b58863; --board-border: #78350f;
+      --tag-light: #9c6b43; --tag-dark: #f5e6cf;
+      --white-piece-color: #ffffff;
+      --white-piece-shadow: 0 0 2px #eab308, 0 0 5px rgba(234, 179, 8, 0.95), 0 2px 3px rgba(0, 0, 0, 0.85);
+      --black-piece-color: #18181b;
+      --black-piece-shadow: 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+    .board {
+      display: grid; grid-template-columns: repeat(8, var(--sq-size)); grid-template-rows: repeat(8, var(--sq-size));
+      border: 4px solid var(--board-border); border-radius: 6px; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,0.5);
+    }
+    .cell {
+      width: var(--sq-size); height: var(--sq-size); display: flex; align-items: center; justify-content: center;
+      font-size: var(--piece-size); cursor: pointer; user-select: none; position: relative; line-height: 1;
+    }
+    .light { background: var(--board-light); }
+    .dark { background: var(--board-dark); }
+    .piece-glyph { display: inline-block; line-height: 1; opacity: 1 !important; }
+    .piece-glyph.white-glyph, .white-piece-solid {
+      color: #ffffff !important;
+      opacity: 1 !important;
+      text-shadow: var(--white-piece-shadow);
+    }
+    .piece-glyph.black-glyph {
+      color: var(--black-piece-color);
+      opacity: 1 !important;
+      text-shadow: var(--black-piece-shadow);
+    }
     .rank-tag { position: absolute; top: 2px; left: 3px; font-size: 9px; font-weight: 700; pointer-events: none; opacity: 0.85; }
     .file-tag { position: absolute; bottom: 2px; right: 3px; font-size: 9px; font-weight: 700; pointer-events: none; opacity: 0.85; }
-    .light .rank-tag, .light .file-tag { color: #9c6b43; }
-    .dark .rank-tag, .dark .file-tag { color: #f5e6cf; }
+    .light .rank-tag, .light .file-tag { color: var(--tag-light); }
+    .dark .rank-tag, .dark .file-tag { color: var(--tag-dark); }
     .selected { outline: 3px solid #22c55e; outline-offset: -3px; }
     .in-check { background: #ef4444 !important; box-shadow: inset 0 0 0 4px #991b1b; }
     .valid-move::after { content: ""; width: 15px; height: 15px; background: rgba(34,197,94,0.78); border-radius: 50%; position: absolute; pointer-events: none; }
@@ -141,7 +488,13 @@
       :root { --sq-size: 38px; --piece-size: 24px; }
       .game-wrap { max-width: 320px; }
       .rank-tag, .file-tag { font-size: 8px; }
+      .equip-grid { grid-template-columns: repeat(2, 1fr); }
     }
+    .auth-tab { display: flex; margin-bottom: 12px; border-radius: 8px; overflow: hidden; background: #18181b; border: 1px solid #52525b; }
+    .auth-tab-btn { flex: 1; padding: 10px; background: none; border: none; color: #a1a1aa; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .auth-tab-btn.active { background: #22c55e; color: #09090b; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
   </style>
 </head>
 <body>
@@ -156,7 +509,7 @@
     <div class="result-card">
       <div class="result-icon">⚔️</div>
       <div id="inviteModalTitle" class="result-title" style="font-size: 22px;">O'yinga taklif!</div>
-      <div id="inviteModalMsg" class="result-message" style="font-size: 15px; color: #f4f4f5;">Do'stingiz sizni o'yinga taklif qildi.</div>
+      <div id="inviteModalMsg" class="result-message" style="font-size: 15px; color: #f4f4f5;">Raqib sizni o'yinga taklif qildi.</div>
       <button id="acceptInviteBtn" class="btn btn-primary" type="button">✅ Qabul qilish</button>
       <button id="declineInviteBtn" class="btn btn-danger" type="button">❌ Rad etish</button>
     </div>
@@ -181,65 +534,416 @@
     </div>
   </div>
 
-  <section id="onboardingScreen" class="screen">
+  <section id="onboardingScreen" class="screen active">
     <div class="card">
       <h1 id="onboardTitle">♟️ Shaxmat</h1>
-      <p id="onboardSubtitle" class="subtitle">Akkount yarating va 9 xonali ID oling</p>
+      <p id="onboardSubtitle" class="subtitle">Kirish usulini tanlang</p>
+
       <div class="setting-block column">
         <label id="onboardLangLabel" class="setting-label" for="onboardLangSelect">Ilova tili:</label>
         <select id="onboardLangSelect">
           <option value="uz">O'zbekcha</option><option value="en">English</option><option value="ru">Русский</option>
         </select>
       </div>
-      <div class="setting-block column">
-        <label id="nicknameLabel" class="setting-label" for="nicknameInput">Ismingiz (Nik):</label>
-        <input id="nicknameInput" type="text" maxlength="20" placeholder="Masalan: Suxrob" />
+
+      <div class="auth-tab">
+        <button id="guestTabBtn" type="button" class="auth-tab-btn active" onclick="switchAuthTab('guest', this)">Mehmon</button>
+        <button id="emailTabBtn" type="button" class="auth-tab-btn" onclick="switchAuthTab('email', this)">Email</button>
       </div>
-      <button id="createAccountBtn" class="btn btn-primary" type="button">Akkount yaratish</button>
+
+      <div id="guestAuthForm" class="auth-form active">
+        <div class="setting-block column">
+          <label id="nicknameLabel" class="setting-label" for="nicknameInput">Ismingiz (Nik):</label>
+          <input id="nicknameInput" type="text" maxlength="20" placeholder="Masalan: Suxrob" />
+        </div>
+        <button id="createGuestAccountBtn" class="btn btn-primary" type="button">Mehmon bo'lib kirish</button>
+      </div>
+
+      <div id="emailAuthForm" class="auth-form">
+        <div class="setting-block column">
+          <label id="emailFieldLabel" class="setting-label" for="emailInput">Email:</label>
+          <input id="emailInput" type="email" placeholder="email@example.com" />
+          <label id="passwordFieldLabel" class="setting-label" for="passwordInput" style="margin-top:10px;">Parol:</label>
+          <input id="passwordInput" type="password" placeholder="Parol" />
+        </div>
+        <p id="authErrorMsg" style="font-size: 13px; color: #ef4444; min-height: 18px; margin: 0 0 8px;"></p>
+        <button id="createEmailAccountBtn" class="btn btn-accent" type="button">Email bilan kirish</button>
+      </div>
     </div>
   </section>
 
   <section id="menuScreen" class="screen">
-    <div class="card">
-      <h1 id="menuTitle">♟️ Shaxmat</h1>
-      <p id="menuSubtitle" class="subtitle">Onlayn, do'stlar va AI bot bilan</p>
-      <div class="profile-box">
-        <div>
-          <div id="myNameDisplay" style="font-weight: 700; font-size: 15px;">O'yinchi</div>
-          <div id="myIdLabel" style="font-size: 11px; color: #a1a1aa;">Sizning 9 xonali ID:</div>
+    <div class="lobby-card">
+      <div class="lobby-top-hud">
+        <div class="hud-left">
+          <div id="openProfileTrigger" class="hud-profile-trigger" title="Profilni ochish">
+            <div id="lobbyAvatarBox" class="hud-avatar-box">
+              <span id="lobbyAvatarGlyph" class="avatar-piece-glyph white-piece-solid">♔</span>
+              <span id="lobbyLvlBadge" class="hud-lvl-badge">1</span>
+            </div>
+            <div class="hud-user-meta">
+              <div id="myNameDisplay" class="hud-user-name">O'yinchi</div>
+              <div id="myIdDisplay" class="hud-user-id" title="Nusxalash">ID: 000000000</div>
+            </div>
+          </div>
         </div>
-        <div id="myIdDisplay" class="id-badge" title="Nusxalash">000000000</div>
+        <div class="hud-currencies">
+          <div class="hud-pill">
+            <span>💎</span>
+            <span class="gems-count-val">0</span>
+          </div>
+          <div class="hud-pill">
+            <span>🪙</span>
+            <span class="coins-count-val">100</span>
+          </div>
+          <button id="openSettingsBtn" class="hud-icon-btn open-settings-trigger" type="button" title="Sozlamalar">⚙️</button>
+        </div>
       </div>
+
       <div id="inviteBanner" class="invite-banner" style="display: none;"></div>
-      <div class="bot-box">
+
+      <div class="lobby-quick-row">
+        <div id="freeRewardsCard" class="quick-card">
+          <span id="freeRewardDot" class="notif-dot">!</span>
+          <div style="font-size: 20px;">🎁</div>
+          <div id="freeRewardTitle" class="quick-card-title">Free Rewards</div>
+          <div id="freeRewardSub" class="quick-card-sub">+50 🪙 (24h)</div>
+        </div>
+        <div id="crystalBoxCard" class="quick-card">
+          <span id="crystalRewardDot" class="notif-dot">!</span>
+          <div style="font-size: 20px;">💎</div>
+          <div id="crystalRewardTitle" class="quick-card-title">Crystal</div>
+          <div id="crystalRewardSub" class="quick-card-sub">+5 💎 (7d)</div>
+        </div>
+        <div id="leaderboardsCard" class="quick-card">
+          <div style="font-size: 20px;">📊</div>
+          <div id="leaderboardsTitle" class="quick-card-title">Leaderboards</div>
+          <div id="leaderboardsSub" class="quick-card-sub">Top 100</div>
+        </div>
+      </div>
+
+      <button id="toggleFriendsBtn" class="mode-banner-btn mode-friends" type="button">
+        <div>
+          <div id="friendsModeTitle" class="mode-btn-title">Do'stlar (Friends)</div>
+          <div id="friendsModeSub" class="mode-btn-sub">🤝 Har o'yinda +2 💎 va +100 🪙</div>
+        </div>
+        <div class="mode-btn-art">👥</div>
+      </button>
+
+      <div id="friendsPanel" class="friends-box" style="display: none;">
+        <div style="font-size: 12px; font-weight: 700; color: #fde68a;">Do'stning 9 xonali ID raqamini kiriting:</div>
+        <div class="friends-invite-row">
+          <input id="friendIdInput" type="text" maxlength="9" placeholder="Masalan: 123456789" />
+          <button id="sendFriendInviteBtn" class="btn-small btn-primary" type="button">Taklif</button>
+        </div>
+        <button id="startPvpBtn" class="btn btn-secondary" style="padding: 8px 12px; font-size: 13px;" type="button">👥 Yonma-yon (2 kishilik) o'yin</button>
+      </div>
+
+      <button id="startQuickBtn" class="mode-banner-btn mode-quick" type="button">
+        <div>
+          <div id="quickModeTitle" class="mode-btn-title">Quick Chess</div>
+          <div id="quickModeSub" class="mode-btn-sub">⚡ 3:00 Blits o'yin</div>
+        </div>
+        <div class="mode-btn-art">♘♙</div>
+      </button>
+
+      <div class="bot-inline-bar">
         <label id="botDiffLabel" for="botDifficultySelect">Bot (AI) darajasi:</label>
         <select id="botDifficultySelect">
           <option id="optBotEasy" value="easy">🟢 Oson bot</option>
           <option id="optBotMedium" value="medium" selected>🟡 O'rtacha bot</option>
           <option id="optBotHard" value="hard">🔴 Qiyin bot (Minimax)</option>
         </select>
-        <button id="startBotBtn" class="btn btn-accent" type="button">🤖 Bot bilan o'ynash</button>
       </div>
-      <button id="startPvpBtn" class="btn btn-primary" type="button">👥 2 kishilik o'yin</button>
-      <button id="friendsBtn" class="btn btn-secondary" type="button">🌐 Do'stlar taxtachasi</button>
-      <button id="openSettingsBtn" class="btn btn-secondary" type="button">⚙️ Sozlamalar</button>
+
+      <div class="mode-split-grid">
+        <button id="startBotBtn" class="mode-banner-btn mode-bot" type="button">
+          <div>
+            <div id="botModeTitle" class="mode-btn-title">vs. Computer</div>
+            <div id="botModeSub" class="mode-btn-sub">💎 -1 | Yutsa +2💎 +100🪙</div>
+          </div>
+          <div class="mode-btn-art">🖥️</div>
+        </button>
+
+        <button id="openNewsBtn" class="mode-banner-btn mode-news" type="button">
+          <div>
+            <div id="newsModeTitle" class="mode-btn-title">News & Ads</div>
+            <div id="newsModeSub" class="mode-btn-sub">📰 Yangiliklar</div>
+          </div>
+          <div class="mode-btn-art">📢</div>
+        </button>
+      </div>
+
+      <div class="chest-slots-row">
+        <div class="chest-slot" data-chest="1" id="chestSlot1">
+          <div class="chest-slot-icon" id="chest1Icon">🪙</div>
+          <div class="chest-slot-label" id="chest1Label">+10 🪙</div>
+          <div class="chest-slot-timer" id="chest1Timer">03:00:00</div>
+        </div>
+        <div class="chest-slot" data-chest="2" id="chestSlot2">
+          <div class="chest-slot-icon" id="chest2Icon">🎯</div>
+          <div class="chest-slot-label" id="chest2Label">+100 🪙</div>
+          <div class="chest-slot-timer" id="chest2Timer">0/10</div>
+        </div>
+        <div class="chest-slot" data-chest="3" id="chestSlot3">
+          <div class="chest-slot-icon" id="chest3Icon">💎</div>
+          <div class="chest-slot-label" id="chest3Label">+5 💎</div>
+          <div class="chest-slot-timer" id="chest3Timer">7d 00:00:00</div>
+        </div>
+        <div class="chest-slot" data-chest="4" id="chestSlot4">
+          <div class="chest-slot-icon" id="chest4Icon">🏆</div>
+          <div class="chest-slot-label" id="chest4Label">+10 💎</div>
+          <div class="chest-slot-timer" id="chest4Timer">0/50</div>
+        </div>
+      </div>
+
+      <div class="bottom-nav-bar">
+        <button class="bottom-nav-btn active-nav nav-home-trigger" type="button">
+          <span class="bottom-nav-icon">🏠</span>
+          <span class="nav-home-label">Home</span>
+        </button>
+        <button class="bottom-nav-btn nav-news-trigger" type="button">
+          <span class="bottom-nav-icon">📰</span>
+          <span class="nav-news-label">News</span>
+        </button>
+        <button class="bottom-nav-btn nav-equip-trigger" type="button">
+          <span class="bottom-nav-icon">♞</span>
+          <span class="nav-equip-label">Equipment</span>
+        </button>
+      </div>
     </div>
   </section>
 
-  <section id="friendsScreen" class="screen">
-    <div class="card">
-      <h2 id="friendsTitle">👥 Do'stlar</h2>
-      <p id="friendsSubtitle" class="subtitle">9 xonali ID orqali do'st qo'shing</p>
-      <div class="add-friend-row">
-        <input id="friendIdInput" type="text" inputmode="numeric" maxlength="9" placeholder="9 xonali ID" />
-        <button id="addFriendBtn" class="btn btn-primary btn-small" type="button">Qo'shish</button>
+  <section id="newsScreen" class="screen">
+    <div class="lobby-card">
+      <div class="lobby-top-hud">
+        <div class="hud-left">
+          <button id="newsBackBtn" class="hud-icon-btn" type="button" title="Orqaga">⬅️</button>
+          <div id="newsHeaderTitle" class="equip-header-title">News & Ads</div>
+        </div>
+        <div class="hud-currencies">
+          <div class="hud-pill">
+            <span>💎</span>
+            <span class="gems-count-val">0</span>
+          </div>
+          <div class="hud-pill">
+            <span>🪙</span>
+            <span class="coins-count-val">100</span>
+          </div>
+        </div>
       </div>
-      <div class="friends-actions-bar">
-        <button id="forgetAllFriendsBtn" class="btn btn-danger btn-small" type="button">🗑️ Barchasini unutish</button>
+
+      <div class="news-filter-row">
+        <button id="filterNewsAllBtn" class="news-filter-btn active" type="button">Barchasi</button>
+        <button id="filterNewsOnlyBtn" class="news-filter-btn" type="button">Yangiliklar</button>
+        <button id="filterAdsOnlyBtn" class="news-filter-btn" type="button">Reklama</button>
       </div>
-      <p id="friendFeedback" style="font-size: 13px; color: #22c55e; min-height: 18px; margin: 0 0 8px;"></p>
-      <div id="friendsList" class="friends-board"></div>
-      <button id="backFromFriendsBtn" class="btn btn-secondary" type="button">Orqaga</button>
+
+      <div id="newsNotice" class="equip-notice">Yangiliklar va hamkorlik reklamalari shu yerda ko'rinadi.</div>
+
+      <div id="newsFeedList" class="news-feed-list"></div>
+
+      <div class="bottom-nav-bar">
+        <button class="bottom-nav-btn nav-home-trigger" type="button">
+          <span class="bottom-nav-icon">🏠</span>
+          <span class="nav-home-label">Home</span>
+        </button>
+        <button class="bottom-nav-btn active-nav nav-news-trigger" type="button">
+          <span class="bottom-nav-icon">📰</span>
+          <span class="nav-news-label">News</span>
+        </button>
+        <button class="bottom-nav-btn nav-equip-trigger" type="button">
+          <span class="bottom-nav-icon">♞</span>
+          <span class="nav-equip-label">Equipment</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboardScreen" class="screen">
+    <div class="lobby-card">
+      <div class="lobby-top-hud">
+        <div class="hud-left">
+          <button id="lbBackBtn" class="hud-icon-btn" type="button" title="Orqaga">⬅️</button>
+          <div id="lbHeaderTitle" class="equip-header-title">Leaderboards</div>
+        </div>
+        <div class="hud-currencies">
+          <div class="hud-pill">
+            <span>⭐</span>
+            <span id="lbMyLevelBadge">Lv. 1</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="lbNotice" class="equip-notice">O'yinchilar daraja (Level 1 — 100) bo'yicha saralangan.</div>
+
+      <div id="leaderboardList" class="lb-list"></div>
+
+      <div class="bottom-nav-bar">
+        <button class="bottom-nav-btn nav-home-trigger" type="button">
+          <span class="bottom-nav-icon">🏠</span>
+          <span class="nav-home-label">Home</span>
+        </button>
+        <button class="bottom-nav-btn nav-news-trigger" type="button">
+          <span class="bottom-nav-icon">📰</span>
+          <span class="nav-news-label">News</span>
+        </button>
+        <button class="bottom-nav-btn nav-equip-trigger" type="button">
+          <span class="bottom-nav-icon">♞</span>
+          <span class="nav-equip-label">Equipment</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="profileScreen" class="screen">
+    <div class="lobby-card">
+      <div class="lobby-top-hud">
+        <div class="hud-left">
+          <button id="profileBackBtn" class="hud-icon-btn" type="button" title="Orqaga">⬅️</button>
+          <div id="profileHeaderTitle" class="equip-header-title">Profile</div>
+        </div>
+        <div class="hud-currencies">
+          <div class="hud-pill">
+            <span>💎</span>
+            <span class="gems-count-val">0</span>
+          </div>
+          <div class="hud-pill">
+            <span>🪙</span>
+            <span class="coins-count-val">100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-hero-card">
+        <div id="profileBigAvatar" class="profile-big-avatar">
+          <span id="profileBigAvatarGlyph" class="avatar-piece-glyph white-piece-solid">♔</span>
+        </div>
+        <div class="profile-hero-info">
+          <div class="profile-name-row">
+            <div id="profileHeroName" class="profile-hero-name">O'yinchi</div>
+            <button id="editNicknameBtn" class="edit-nick-btn" type="button" title="Nikni o'zgartirish">✏️</button>
+          </div>
+          <div id="profileHeroId" class="profile-hero-sub">ID: 000000000</div>
+          <div id="profileRankLabel" class="profile-rank-text">Rank: Beginner</div>
+          <div class="profile-xp-wrap">
+            <div class="profile-xp-bar">
+              <div id="profileXpFill" class="profile-xp-fill"></div>
+            </div>
+            <span id="profileLvlBadge" class="profile-lvl-star">1</span>
+          </div>
+          <div id="profileXpText" class="profile-hero-sub" style="margin-top:3px;">0 / 5 o'yin (keyingi daraja)</div>
+        </div>
+      </div>
+
+      <div class="profile-tabs-3">
+        <button id="tabProfileInfoBtn" class="profile-tab-btn active" type="button">Info</button>
+        <button id="tabProfileAvatarsBtn" class="profile-tab-btn" type="button">Avatars</button>
+        <button id="tabProfileFramesBtn" class="profile-tab-btn" type="button">Frames</button>
+      </div>
+
+      <div id="profileNotice" class="equip-notice">Shaxmat donalari avatarlari tekin beriladi.</div>
+
+      <div id="profileInfoPanel" class="profile-info-panel">
+        <div class="profile-equipped-row">
+          <div class="profile-mini-box">
+            <span id="infoPieceTitle" class="profile-mini-title">Marl</span>
+            <span class="profile-mini-tag">STANDARD</span>
+            <div class="equip-preview-pair">
+              <span id="infoWhitePieceGlyph" class="preview-piece white-piece-solid">♘</span>
+              <span id="infoBlackPieceGlyph" class="preview-piece">♞</span>
+            </div>
+          </div>
+          <div class="profile-mini-box">
+            <span id="infoBoardTitle" class="profile-mini-title">Classic Wood</span>
+            <span class="profile-mini-tag">STANDARD</span>
+            <div id="infoBoardSwatch" class="equip-preview-pair" style="height:36px;">
+              <span style="font-size:14px;font-weight:800;">▦</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="profile-stats-box">
+          <div class="profile-stat-line">
+            <span id="statGamesPlayedLabel">O'ynalgan o'yinlar:</span>
+            <span id="statGamesPlayedVal" class="profile-stat-val">0</span>
+          </div>
+          <div class="profile-stat-line">
+            <span id="statCurrentLevelLabel">Joriy daraja (Level):</span>
+            <span id="statCurrentLevelVal" class="profile-stat-val">1 / 100</span>
+          </div>
+          <div class="profile-stat-line">
+            <span id="statAvatarLabel">Tanlangan avatar:</span>
+            <span id="statAvatarVal" class="profile-stat-val">Qirolning toji</span>
+          </div>
+          <div class="profile-stat-line">
+            <span id="statFrameLabel">Tanlangan ramka:</span>
+            <span id="statFrameVal" class="profile-stat-val">Oltin ramka</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="profileGridPanel" class="equip-grid" style="display:none;"></div>
+
+      <div class="bottom-nav-bar">
+        <button class="bottom-nav-btn nav-home-trigger" type="button">
+          <span class="bottom-nav-icon">🏠</span>
+          <span class="nav-home-label">Home</span>
+        </button>
+        <button class="bottom-nav-btn nav-news-trigger" type="button">
+          <span class="bottom-nav-icon">📰</span>
+          <span class="nav-news-label">News</span>
+        </button>
+        <button class="bottom-nav-btn nav-equip-trigger" type="button">
+          <span class="bottom-nav-icon">♞</span>
+          <span class="nav-equip-label">Equipment</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section id="equipmentScreen" class="screen">
+    <div class="lobby-card">
+      <div class="lobby-top-hud">
+        <div class="hud-left">
+          <button id="equipBackBtn" class="hud-icon-btn" type="button" title="Orqaga">⬅️</button>
+          <div id="equipHeaderTitle" class="equip-header-title">Equipment</div>
+        </div>
+        <div class="hud-currencies">
+          <div class="hud-pill">
+            <span>💎</span>
+            <span class="gems-count-val">0</span>
+          </div>
+          <div class="hud-pill">
+            <span>🪙</span>
+            <span class="coins-count-val">100</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="equip-tabs">
+        <button id="tabPiecesBtn" class="equip-tab-btn active" type="button">♘ Pieces</button>
+        <button id="tabBoardsBtn" class="equip-tab-btn" type="button">▦ Boards</button>
+      </div>
+
+      <div id="equipNotice" class="equip-notice">Dona yoki taxta uslubini tanlang yoki sotib oling.</div>
+
+      <div id="equipGrid" class="equip-grid"></div>
+
+      <div class="bottom-nav-bar">
+        <button class="bottom-nav-btn nav-home-trigger" type="button">
+          <span class="bottom-nav-icon">🏠</span>
+          <span class="nav-home-label">Home</span>
+        </button>
+        <button class="bottom-nav-btn nav-news-trigger" type="button">
+          <span class="bottom-nav-icon">📰</span>
+          <span class="nav-news-label">News</span>
+        </button>
+        <button class="bottom-nav-btn active-nav nav-equip-trigger" type="button">
+          <span class="bottom-nav-icon">♞</span>
+          <span class="nav-equip-label">Equipment</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -281,7 +985,6 @@
       <div class="top-bar">
         <h2 id="gameTitle">Shaxmat</h2>
         <div class="top-actions">
-          <button id="inviteInGameBtn" class="btn-small btn-secondary" type="button" style="display: none;">✉️ Taklif</button>
           <button id="resetBtn" class="btn-small btn-primary" type="button">Qayta</button>
           <button id="leaveOnlineBtn" class="btn-small btn-danger" type="button" style="display: none;">🚪 Chiqish</button>
           <button id="homeBtn" class="btn-small btn-secondary" type="button">Menyu</button>
@@ -311,12 +1014,1059 @@
   <script>
     const socket = typeof io !== "undefined" ? io() : null;
     let isOnlineGame = false;
+    let isFriendOnlineGame = false;
+    let botCrystalEntryPaid = false;
     let onlineRoomId = null;
     let myOnlineColor = "white";
     let onlineOpponentName = "";
     let pendingInviteData = null;
+    let serverLeaderboardPlayers = [];
 
-    // Intro yopilish funksiyasi (hech qachon qotib qolmaydi)
+    const FREE_REWARD_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const CRYSTAL_REWARD_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+    const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+    const WEEKLY_CHEST_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+    const BANNER_AUTO_HIDE_MS = 5000;
+
+    const TELEGRAM_GROUP_URL = "https://t.me/kafolat_tavarlari";
+
+    const NEWS_ITEMS = [
+      {
+        id: "tg_kafolat_bonus",
+        kind: "ad",
+        badgeUz: "BONUS +10 💎",
+        badgeEn: "BONUS +10 💎",
+        badgeRu: "БОНУС +10 💎",
+        date: "AKSIYA",
+        titleUz: "Telegram guruhimizga obuna bo'ling — 10 ta kristall oling!",
+        titleEn: "Join our Telegram group — get 10 crystals!",
+        titleRu: "Подпишитесь на Telegram-группу — получите 10 кристаллов!",
+        bodyUz: "Kafolat Tovarlari Telegram guruhiga a'zo bo'ling va hisobingizga darhol 10 ta olmos kristall (💎) qo'lga kiriting!",
+        bodyEn: "Join the Kafolat Tovarlari Telegram group and instantly claim 10 diamond crystals (💎)!",
+        bodyRu: "Вступите в Telegram-группу Kafolat Tovarlari и сразу получите 10 кристаллов (💎)!",
+        actionLabelUz: "Obuna bo'lish (+10 💎)",
+        actionLabelEn: "Subscribe (+10 💎)",
+        actionLabelRu: "Подписаться (+10 💎)",
+        claimedLabelUz: "Olingan (+10 💎) ✅",
+        claimedLabelEn: "Claimed (+10 💎) ✅",
+        claimedLabelRu: "Получено (+10 💎) ✅",
+        actionTarget: "telegram_bonus",
+        telegramUrl: TELEGRAM_GROUP_URL
+      },
+      {
+        id: "n1",
+        kind: "news",
+        badgeUz: "YANGILIK",
+        badgeEn: "NEWS",
+        badgeRu: "НОВОСТИ",
+        date: "05.12.2026",
+        titleUz: "Yangi Legendary donalar va 9 ta yangi shaxmat doskasi qo'shildi!",
+        titleEn: "New Legendary pieces and 9 new chess boards added!",
+        titleRu: "Добавлены новые Legendary фигуры и 9 новых шахматных досок!",
+        bodyUz: "Equipment bo'limida Scorodite, Masonry, Pearl, Aquamarine, Carnelian, Emerald, Cloisonné, Octoalloy, Garnet donalari (20 💎) hamda Azure, Lavender, Shade, Pine, Mahoe, Osage, Purpleheart, Indigo, Greenheart doskalari (600 🪙) mavjud!",
+        bodyEn: "Check Equipment for Scorodite, Masonry, Pearl, Aquamarine, Carnelian, Emerald, Cloisonné, Octoalloy, Garnet pieces (20 💎) and Azure, Lavender, Shade, Pine, Mahoe, Osage, Purpleheart, Indigo, Greenheart boards (600 🪙)!",
+        bodyRu: "В разделе Снаряжение доступны фигуры Scorodite, Masonry, Pearl, Aquamarine, Carnelian, Emerald, Cloisonné, Octoalloy, Garnet (20 💎) и доски Azure, Lavender, Shade, Pine, Mahoe, Osage, Purpleheart, Indigo, Greenheart (600 🪙)!",
+        actionLabelUz: "Jihozlarni ko'rish",
+        actionLabelEn: "Open Equipment",
+        actionLabelRu: "Открыть снаряжение",
+        actionTarget: "equipment"
+      },
+      {
+        id: "n2",
+        kind: "news",
+        badgeUz: "YANGILIK",
+        badgeEn: "NEWS",
+        badgeRu: "НОВОСТИ",
+        date: "04.12.2026",
+        titleUz: "Kundalik va haftalik mukofotlar tizimi",
+        titleEn: "Daily & weekly reward chests",
+        titleRu: "Ежедневные и недельные сундуки наград",
+        bodyUz: "Har 24 soatda +50 tanga, har 7 kunda +5 kristal hamda 10 va 50 o'yin vazifalarini bajarib mukofot oling.",
+        bodyEn: "Claim +50 coins every 24h, +5 gems every 7d, and complete 10-game and 50-game milestones.",
+        bodyRu: "Получайте +50 монет каждые 24 часа, +5 кристаллов раз в 7 дней и награды за 10 и 50 игр.",
+        actionLabelUz: "Bosh sahifaga",
+        actionLabelEn: "Go to Home",
+        actionLabelRu: "На главную",
+        actionTarget: "home"
+      }
+    ];
+
+    function getLevelUpCoinReward(reachedLevel) {
+      const clampedLevel = Math.max(2, Math.min(100, reachedLevel));
+      const tierIndex = Math.floor((reachedLevel - 1) / 10);
+      return (tierIndex + 1) * 100;
+    }
+
+    function calculateLevelProgress(gamesPlayed) {
+      let g = Math.max(0, Math.floor(gamesPlayed || 0));
+      let level = 1;
+      let currentProgress = 0;
+      let neededForNext = 5;
+
+      while (level < 100) {
+        let gamesStep = 5;
+        let levelGain = 1;
+
+        if (level < 10) {
+          gamesStep = 5;
+          levelGain = Math.min(2, 10 - level);
+        } else {
+          const tier = Math.floor(level / 10);
+          gamesStep = (tier + 1) * 5;
+          levelGain = 1;
+        }
+
+        if (g >= gamesStep) {
+          g -= gamesStep;
+          level += levelGain;
+        } else {
+          currentProgress = g;
+          neededForNext = gamesStep;
+          break;
+        }
+      }
+
+      if (level >= 100) {
+        level = 100;
+        currentProgress = 1;
+        neededForNext = 1;
+      }
+
+      return {
+        level,
+        currentProgress,
+        neededForNext,
+        percent: level >= 100 ? 100 : Math.min(100, Math.round((currentProgress / neededForNext) * 100))
+      };
+    }
+
+    function getRankNameForLevel(level) {
+      if (level >= 80) return "Grandmaster";
+      if (level >= 50) return "Master";
+      if (level >= 25) return "Expert";
+      if (level >= 10) return "Club Player";
+      return "Beginner";
+    }
+
+    // Shaxmat mavzusidagi avatarlar va ramkalar ro'yxati
+    const PIECE_AVATARS = [
+      { id: "king_crown", name: "Qirolning toji", glyph: "♔", free: true },
+      { id: "knight_rider", name: "Ot ritsar", glyph: "♘", free: true },
+      { id: "queen_lady", name: "Farzin malikasi", glyph: "♕", free: true },
+      { id: "rook_guard", name: "Qal'a qo'riqchisi", glyph: "♖", free: true },
+      { id: "bishop_sage", name: "Fil donishmandi", glyph: "♗", free: true },
+      { id: "pawn_soldier", name: "Piyoda askar", glyph: "♙", free: true }
+    ];
+
+    const PROFILE_FRAMES = [
+      { id: "gold_frame", name: "Oltin ramka", color: "#facc15", glow: "0 0 8px rgba(250, 204, 21, 0.45)", free: true },
+      { id: "coral_frame", name: "Qizil ramka", color: "#f87171", glow: "0 0 8px rgba(248, 113, 113, 0.45)", free: true },
+      { id: "mint_frame", name: "Yashil ramka", color: "#2dd4bf", glow: "0 0 8px rgba(45, 212, 191, 0.45)", free: true },
+      { id: "amber_frame", name: "Sariq ramka", color: "#fbbf24", glow: "0 0 8px rgba(251, 191, 36, 0.45)", free: true },
+      { id: "royal_blue_frame", name: "Ko'k ramka", color: "#38bdf8", glow: "0 0 8px rgba(56, 189, 248, 0.45)", free: true },
+      { id: "violet_frame", name: "Binafsha ramka", color: "#c084fc", glow: "0 0 8px rgba(192, 132, 252, 0.45)", free: true }
+    ];
+
+    const PIECE_SETS = [
+      { id: "marl", name: "Marl", rarity: "STANDARD", rarityClass: "", whiteShadow: "0 0 2px #eab308, 0 0 5px rgba(234,179,8,0.9), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#18181b", blackShadow: "0 0 2px rgba(255,255,255,0.35)", priceCoin: 0, priceGem: 0 },
+      { id: "terracota", name: "Terracota", rarity: "STANDARD", rarityClass: "", whiteShadow: "0 0 2px #d97706, 0 0 6px rgba(217,119,6,0.95), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#78350f", blackShadow: "0 0 3px rgba(253,230,138,0.5)", priceCoin: 100, priceGem: 0 },
+      { id: "chalk", name: "Chalk", rarity: "STANDARD", rarityClass: "", whiteShadow: "0 0 2px #facc15, 0 0 6px rgba(250,204,21,0.95), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#0f172a", blackShadow: "0 0 3px rgba(248,250,252,0.6)", priceCoin: 150, priceGem: 0 },
+      { id: "basalt", name: "Basalt", rarity: "RARE", rarityClass: "rarity-rare", whiteShadow: "0 0 2px #fde047, 0 0 7px rgba(253,224,71,0.95), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#1e3a8a", blackShadow: "0 0 3px rgba(56,189,248,0.75)", priceCoin: 250, priceGem: 0 },
+      { id: "maohi", name: "Maohi", rarity: "RARE", rarityClass: "rarity-rare", whiteShadow: "0 0 2px #fbbf24, 0 0 7px rgba(251,191,36,0.95), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#0369a1", blackShadow: "0 0 4px rgba(186,230,253,0.8)", priceCoin: 350, priceGem: 0 },
+      { id: "amethyst", name: "Amethyst", rarity: "EPIC", rarityClass: "rarity-epic", whiteShadow: "0 0 2px #facc15, 0 0 8px rgba(250,204,21,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#7e22ce", blackShadow: "0 0 4px rgba(240,171,252,0.85)", priceCoin: 0, priceGem: 5 },
+      { id: "marble", name: "Marble", rarity: "STANDARD", rarityClass: "", whiteShadow: "0 0 2px #eab308, 0 0 6px rgba(234,179,8,0.95), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#292524", blackShadow: "0 0 3px rgba(254,243,199,0.5)", priceCoin: 450, priceGem: 0 },
+      { id: "aztec", name: "Aztec", rarity: "STANDARD", rarityClass: "", whiteShadow: "0 0 2px #fde047, 0 0 7px rgba(253,224,71,0.95), 0 2px 3px rgba(0,0,0,0.85)", blackColor: "#047857", blackShadow: "0 0 3px rgba(110,231,183,0.7)", priceCoin: 600, priceGem: 0 },
+      { id: "hawkeye", name: "Hawk Eye", rarity: "RARE", rarityClass: "rarity-rare", whiteShadow: "0 0 2px #f59e0b, 0 0 8px rgba(245,158,11,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#92400e", blackShadow: "0 0 4px rgba(254,240,138,0.85)", priceCoin: 0, priceGem: 10 },
+      { id: "scorodite", name: "Scorodite", rarity: "RARE", rarityClass: "rarity-rare", whiteShadow: "0 0 2px #cbd5e1, 0 0 7px rgba(148,163,184,0.95), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#111827", blackShadow: "0 0 4px rgba(156,163,175,0.75)", priceCoin: 0, priceGem: 20 },
+      { id: "masonry", name: "Masonry", rarity: "EPIC", rarityClass: "rarity-epic", whiteShadow: "0 0 2px #fda4af, 0 0 7px rgba(244,63,94,0.95), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#881337", blackShadow: "0 0 4px rgba(253,164,175,0.8)", priceCoin: 0, priceGem: 20 },
+      { id: "pearl", name: "Pearl", rarity: "EPIC", rarityClass: "rarity-epic", whiteShadow: "0 0 2px #e2e8f0, 0 0 8px rgba(248,250,252,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#1f2937", blackShadow: "0 0 4px rgba(226,232,240,0.75)", priceCoin: 0, priceGem: 20 },
+      { id: "aquamarine", name: "Aquamarine", rarity: "LEGENDARY", rarityClass: "rarity-legendary", whiteShadow: "0 0 2px #38bdf8, 0 0 8px rgba(14,165,233,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#0c4a6e", blackShadow: "0 0 4px rgba(125,211,252,0.9)", priceCoin: 0, priceGem: 20 },
+      { id: "carnelian", name: "Carnelian", rarity: "LEGENDARY", rarityClass: "rarity-legendary", whiteShadow: "0 0 2px #f59e0b, 0 0 8px rgba(217,119,6,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#9a3412", blackShadow: "0 0 4px rgba(253,186,116,0.9)", priceCoin: 0, priceGem: 20 },
+      { id: "emerald_piece", name: "Emerald", rarity: "LEGENDARY", rarityClass: "rarity-legendary", whiteShadow: "0 0 2px #34d399, 0 0 8px rgba(16,185,129,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#064e3b", blackShadow: "0 0 4px rgba(110,231,183,0.9)", priceCoin: 0, priceGem: 20 },
+      { id: "cloisonne", name: "Cloisonné", rarity: "LEGENDARY", rarityClass: "rarity-legendary", whiteShadow: "0 0 2px #facc15, 0 0 8px rgba(239,68,68,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#7f1d1d", blackShadow: "0 0 4px rgba(253,224,71,0.95)", priceCoin: 0, priceGem: 20 },
+      { id: "octoalloy", name: "Octoalloy", rarity: "LEGENDARY", rarityClass: "rarity-legendary", whiteShadow: "0 0 2px #eab308, 0 0 8px rgba(202,138,4,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#27272a", blackShadow: "0 0 4px rgba(250,204,21,0.85)", priceCoin: 0, priceGem: 20 },
+      { id: "garnet", name: "Garnet", rarity: "LEGENDARY", rarityClass: "rarity-legendary", whiteShadow: "0 0 2px #38bdf8, 0 0 8px rgba(225,29,72,1), 0 2px 3px rgba(0,0,0,0.9)", blackColor: "#881337", blackShadow: "0 0 4px rgba(56,189,248,0.9)", priceCoin: 0, priceGem: 20 }
+    ];
+
+    const BOARD_SETS = [
+      { id: "classic_wood", name: "Classic Wood", rarity: "STANDARD", rarityClass: "", light: "#f0d9b5", dark: "#b58863", border: "#78350f", tagLight: "#9c6b43", tagDark: "#f5e6cf", priceCoin: 0, priceGem: 0 },
+      { id: "emerald_club", name: "Emerald", rarity: "RARE", rarityClass: "rarity-rare", light: "#ecfdf5", dark: "#059669", border: "#064e3b", tagLight: "#047857", tagDark: "#d1fae5", priceCoin: 600, priceGem: 0 },
+      { id: "royal_amethyst", name: "Amethyst", rarity: "EPIC", rarityClass: "rarity-epic", light: "#f3e8ff", dark: "#7e22ce", border: "#3b0764", tagLight: "#6b21a8", tagDark: "#f3e8ff", priceCoin: 600, priceGem: 0 },
+      { id: "azure_board", name: "Azure", rarity: "RARE", rarityClass: "rarity-rare", light: "#93b5c6", dark: "#1e4e79", border: "#0f2942", tagLight: "#1e4e79", tagDark: "#e0f2fe", priceCoin: 600, priceGem: 0 },
+      { id: "lavender_board", name: "Lavender", rarity: "RARE", rarityClass: "rarity-rare", light: "#9a94bc", dark: "#3b3561", border: "#231f3b", tagLight: "#3b3561", tagDark: "#ede9fe", priceCoin: 600, priceGem: 0 },
+      { id: "shade_board", name: "Shade", rarity: "STANDARD", rarityClass: "", light: "#9ca3af", dark: "#374151", border: "#1f2937", tagLight: "#374151", tagDark: "#f3f4f6", priceCoin: 600, priceGem: 0 },
+      { id: "pine_board", name: "Pine", rarity: "EPIC", rarityClass: "rarity-epic", light: "#95a58d", dark: "#364f33", border: "#1f2e1d", tagLight: "#364f33", tagDark: "#ecfdf5", priceCoin: 600, priceGem: 0 },
+      { id: "mahoe_board", name: "Mahoe", rarity: "EPIC", rarityClass: "rarity-epic", light: "#9bb1c4", dark: "#1f3c5c", border: "#102338", tagLight: "#1f3c5c", tagDark: "#e0f2fe", priceCoin: 600, priceGem: 0 },
+      { id: "osage_board", name: "Osage", rarity: "EPIC", rarityClass: "rarity-epic", light: "#a68b67", dark: "#695134", border: "#3d2f1e", tagLight: "#695134", tagDark: "#fef3c7", priceCoin: 600, priceGem: 0 },
+      { id: "purpleheart_board", name: "Purpleheart", rarity: "EPIC", rarityClass: "rarity-epic", light: "#8c619c", dark: "#491d59", border: "#2b0f36", tagLight: "#491d59", tagDark: "#f3e8ff", priceCoin: 600, priceGem: 0 },
+      { id: "indigo_board", name: "Indigo", rarity: "EPIC", rarityClass: "rarity-epic", light: "#8b9bb8", dark: "#22345e", border: "#121d36", tagLight: "#22345e", tagDark: "#dbeafe", priceCoin: 600, priceGem: 0 },
+      { id: "greenheart_board", name: "Greenheart", rarity: "RARE", rarityClass: "rarity-rare", light: "#8e9689", dark: "#384235", border: "#1e241c", tagLight: "#384235", tagDark: "#ecfdf5", priceCoin: 600, priceGem: 0 }
+    ];
+
+    function getDefaultEquipmentState() {
+      return {
+        coins: 100,
+        gems: 1,
+        ownedPieces: ["marl"],
+        equippedPiece: "marl",
+        ownedBoards: ["classic_wood"],
+        equippedBoard: "classic_wood",
+        equippedAvatar: "king_crown",
+        equippedFrame: "gold_frame",
+        lastFreeRewardAt: 0,
+        lastCrystalRewardAt: 0,
+        lastThreeHourCoinAt: 0,
+        lastWeeklyCrystalChestAt: 0,
+        gamesPlayedTotal: 0,
+        highestRewardedLevel: 1,
+        coinQuest10Claimed: false,
+        gemQuest50Claimed: false,
+        tgKafolatBonusClaimed: false
+      };
+    }
+
+    function loadEquipmentState() {
+      try {
+        const raw = localStorage.getItem("chess_equipment_v7");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = getDefaultEquipmentState();
+          const gCount = typeof parsed.gamesPlayedTotal === "number" ? parsed.gamesPlayedTotal : def.gamesPlayedTotal;
+          const computedLvl = calculateLevelProgress(gCount).level;
+          return {
+            coins: typeof parsed.coins === "number" ? parsed.coins : def.coins,
+            gems: typeof parsed.gems === "number" ? parsed.gems : def.gems,
+            ownedPieces: Array.isArray(parsed.ownedPieces) && parsed.ownedPieces.length ? parsed.ownedPieces : def.ownedPieces,
+            equippedPiece: parsed.equippedPiece || def.equippedPiece,
+            ownedBoards: Array.isArray(parsed.ownedBoards) && parsed.ownedBoards.length ? parsed.ownedBoards : def.ownedBoards,
+            equippedBoard: parsed.equippedBoard || def.equippedBoard,
+            equippedAvatar: PIECE_AVATARS.some(a => a.id === parsed.equippedAvatar) ? parsed.equippedAvatar : def.equippedAvatar,
+            equippedFrame: PROFILE_FRAMES.some(f => f.id === parsed.equippedFrame) ? parsed.equippedFrame : def.equippedFrame,
+            lastFreeRewardAt: typeof parsed.lastFreeRewardAt === "number" ? parsed.lastFreeRewardAt : 0,
+            lastCrystalRewardAt: typeof parsed.lastCrystalRewardAt === "number" ? parsed.lastCrystalRewardAt : 0,
+            lastThreeHourCoinAt: typeof parsed.lastThreeHourCoinAt === "number" ? parsed.lastThreeHourCoinAt : 0,
+            lastWeeklyCrystalChestAt: typeof parsed.lastWeeklyCrystalChestAt === "number" ? parsed.lastWeeklyCrystalChestAt : 0,
+            gamesPlayedTotal: gCount,
+            highestRewardedLevel: typeof parsed.highestRewardedLevel === "number" ? parsed.highestRewardedLevel : computedLvl,
+            coinQuest10Claimed: Boolean(parsed.coinQuest10Claimed),
+            gemQuest50Claimed: Boolean(parsed.gemQuest50Claimed),
+            tgKafolatBonusClaimed: Boolean(parsed.tgKafolatBonusClaimed)
+          };
+        }
+      } catch {}
+      return getDefaultEquipmentState();
+    }
+
+    let equipState = loadEquipmentState();
+    let currentEquipTab = "pieces";
+    let currentProfileTab = "info";
+    let currentNewsFilter = "all";
+    let lobbyBannerState = { type: null, payload: null };
+    let bannerHideTimeout = null;
+
+    function clearBannerNotice() {
+      if (bannerHideTimeout) {
+        clearTimeout(bannerHideTimeout);
+        bannerHideTimeout = null;
+      }
+      lobbyBannerState = { type: null, payload: null };
+      const banner = document.getElementById("inviteBanner");
+      if (banner) {
+        banner.style.display = "none";
+        banner.textContent = "";
+      }
+    }
+
+    function saveEquipmentState() {
+      try { localStorage.setItem("chess_equipment_v7", JSON.stringify(equipState)); } catch {}
+    }
+
+    function formatCurrencyNum(num) {
+      return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function formatDurationHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function formatDurationDaysHMS(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (d > 0) return `${d}d ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function startBotGameFlow() {
+      const t = texts[getCurrentLang()];
+      if ((equipState.gems || 0) < 1) {
+        showLobbyNotice("custom", t.needCrystalForBotMsg);
+        return;
+      }
+      equipState.gems -= 1;
+      botCrystalEntryPaid = true;
+      saveEquipmentState();
+      applyVisualEquipmentToBoard();
+      isOnlineGame = false;
+      isFriendOnlineGame = false;
+      vsBot = true;
+      botDifficulty = document.getElementById("botDifficultySelect").value;
+      playClickSound();
+      if (musicEnabled) startBackgroundMusic();
+      showScreen("gameScreen");
+      resetGame();
+    }
+
+    function renderNewsScreen() {
+      const lang = getCurrentLang();
+      const t = texts[lang];
+      const listEl = document.getElementById("newsFeedList");
+      if (!listEl) return;
+      listEl.innerHTML = "";
+
+      const filtered = NEWS_ITEMS.filter(item => {
+        if (currentNewsFilter === "news") return item.kind === "news";
+        if (currentNewsFilter === "ad") return item.kind === "ad";
+        return true;
+      });
+
+      filtered.forEach(item => {
+        const isAd = item.kind === "ad";
+        const isTgBonus = item.actionTarget === "telegram_bonus";
+        const alreadyClaimed = isTgBonus && equipState.tgKafolatBonusClaimed;
+
+        const badgeText = lang === "en" ? item.badgeEn : lang === "ru" ? item.badgeRu : item.badgeUz;
+        const titleText = lang === "en" ? item.titleEn : lang === "ru" ? item.titleRu : item.titleUz;
+        const bodyText = lang === "en" ? item.bodyEn : lang === "ru" ? item.bodyRu : item.bodyUz;
+        let actionText = lang === "en" ? item.actionLabelEn : lang === "ru" ? item.actionLabelRu : item.actionLabelUz;
+        if (alreadyClaimed) {
+          actionText = lang === "en" ? item.claimedLabelEn : lang === "ru" ? item.claimedLabelRu : item.claimedLabelUz;
+        }
+
+        const card = document.createElement("div");
+        card.className = `news-item-card ${isAd ? "ad-card" : ""}`;
+        card.innerHTML = `
+          <div class="news-item-top">
+            <span class="news-badge ${isAd ? "ad-badge" : ""}">${badgeText}</span>
+            <span class="news-date">${item.date}</span>
+          </div>
+          <div class="news-item-title">${titleText}</div>
+          <p class="news-item-body">${bodyText}</p>
+          <div class="news-item-footer">
+            <button type="button" class="news-action-link ${alreadyClaimed ? "claimed-btn" : ""}">${actionText}</button>
+          </div>
+        `;
+        card.querySelector(".news-action-link").addEventListener("click", () => {
+          if (item.actionTarget === "telegram_bonus") {
+            window.open(item.telegramUrl || TELEGRAM_GROUP_URL, "_blank", "noopener");
+            const noticeEl = document.getElementById("newsNotice");
+            if (!equipState.tgKafolatBonusClaimed) {
+              equipState.tgKafolatBonusClaimed = true;
+              equipState.gems += 10;
+              saveEquipmentState();
+              applyVisualEquipmentToBoard();
+              playWinFanfare();
+              if (noticeEl) {
+                noticeEl.textContent = t.tgBonusClaimedMsg;
+                noticeEl.style.color = "#86efac";
+              }
+              renderNewsScreen();
+            } else {
+              playClickSound();
+              if (noticeEl) {
+                noticeEl.textContent = t.tgBonusAlreadyMsg;
+                noticeEl.style.color = "#fef08a";
+              }
+            }
+          } else if (item.actionTarget === "bot") {
+            startBotGameFlow();
+          } else if (item.actionTarget === "equipment") {
+            openEquipmentScreen("pieces");
+          } else {
+            playClickSound();
+            showScreen("menuScreen");
+          }
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    function openNewsScreen(filter = "all") {
+      currentNewsFilter = filter;
+      document.getElementById("filterNewsAllBtn").classList.toggle("active", filter === "all");
+      document.getElementById("filterNewsOnlyBtn").classList.toggle("active", filter === "news");
+      document.getElementById("filterAdsOnlyBtn").classList.toggle("active", filter === "ad");
+      const noticeEl = document.getElementById("newsNotice");
+      if (noticeEl) {
+        noticeEl.textContent = texts[getCurrentLang()].newsNoticeDefault;
+        noticeEl.style.color = "#fef08a";
+      }
+      applyVisualEquipmentToBoard();
+      renderNewsScreen();
+      playClickSound();
+      showScreen("newsScreen");
+    }
+
+    function applyProfileAvatarAndFrame() {
+      const avatarObj = PIECE_AVATARS.find(a => a.id === equipState.equippedAvatar) || PIECE_AVATARS[0];
+      const frameObj = PROFILE_FRAMES.find(f => f.id === equipState.equippedFrame) || PROFILE_FRAMES[0];
+      const prog = calculateLevelProgress(equipState.gamesPlayedTotal || 0);
+
+      const lobbyGlyph = document.getElementById("lobbyAvatarGlyph");
+      const lobbyBox = document.getElementById("lobbyAvatarBox");
+      const lobbyLvl = document.getElementById("lobbyLvlBadge");
+      if (lobbyGlyph) lobbyGlyph.textContent = avatarObj.glyph;
+      if (lobbyBox) {
+        lobbyBox.style.borderColor = frameObj.color;
+        lobbyBox.style.boxShadow = frameObj.glow;
+      }
+      if (lobbyLvl) lobbyLvl.textContent = String(prog.level);
+
+      const profGlyph = document.getElementById("profileBigAvatarGlyph");
+      const profBox = document.getElementById("profileBigAvatar");
+      const profLvl = document.getElementById("profileLvlBadge");
+      const profXp = document.getElementById("profileXpFill");
+      const profXpTxt = document.getElementById("profileXpText");
+      const lbBadge = document.getElementById("lbMyLevelBadge");
+
+      if (profGlyph) profGlyph.textContent = avatarObj.glyph;
+      if (profBox) {
+        profBox.style.borderColor = frameObj.color;
+        profBox.style.boxShadow = frameObj.glow;
+      }
+      if (profLvl) profLvl.textContent = String(prog.level);
+      if (profXp) profXp.style.width = `${prog.percent}%`;
+      if (profXpTxt) {
+        const t = texts[getCurrentLang()];
+        profXpTxt.textContent = prog.level >= 100
+          ? t.maxLevelReachedLabel
+          : t.nextLevelProgressLabel.replace("{cur}", prog.currentProgress).replace("{need}", prog.neededForNext);
+      }
+      if (lbBadge) lbBadge.textContent = `Lv. ${prog.level}`;
+    }
+
+    function renderLeaderboardScreen() {
+      const t = texts[getCurrentLang()];
+      const listEl = document.getElementById("leaderboardList");
+      if (!listEl) return;
+
+      const myProg = calculateLevelProgress(equipState.gamesPlayedTotal || 0);
+      const myId = account && account.id ? account.id : "000000000";
+      const myName = account && account.name ? account.name : "O'yinchi";
+
+      const playerMap = new Map();
+      playerMap.set(myId, {
+        id: myId,
+        name: myName,
+        level: myProg.level,
+        games: equipState.gamesPlayedTotal || 0,
+        isMe: true
+      });
+
+      if (Array.isArray(serverLeaderboardPlayers)) {
+        serverLeaderboardPlayers.forEach(sp => {
+          if (!sp || !sp.id || sp.id === myId) return;
+          const spGames = typeof sp.gamesPlayed === "number" ? sp.gamesPlayed : 0;
+          const spLevel = typeof sp.level === "number" ? sp.level : calculateLevelProgress(spGames).level;
+          playerMap.set(sp.id, {
+            id: sp.id,
+            name: sp.name || `Player_${String(sp.id).slice(-4)}`,
+            level: spLevel,
+            games: spGames,
+            isMe: false
+          });
+        });
+      }
+
+      const sorted = Array.from(playerMap.values()).sort((a, b) => {
+        if (b.level !== a.level) return b.level - a.level;
+        return b.games - a.games;
+      });
+
+      listEl.innerHTML = "";
+      sorted.forEach((p, idx) => {
+        const rank = idx + 1;
+        const row = document.createElement("div");
+        row.className = `lb-row ${p.isMe ? "lb-me" : ""}`;
+        const rankClass = rank === 1 ? "lb-rank-1" : rank === 2 ? "lb-rank-2" : rank === 3 ? "lb-rank-3" : "";
+        const youTag = p.isMe ? ` (${t.youTag})` : "";
+        row.innerHTML = `
+          <div class="lb-rank-badge ${rankClass}">#${rank}</div>
+          <div class="lb-player-info">
+            <div class="lb-player-name">${p.name}${youTag}</div>
+            <div class="lb-player-sub">ID: ${p.id} • ${getRankNameForLevel(p.level)}</div>
+          </div>
+          <div class="lb-lvl-pill">Lv. ${p.level}</div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function openLeaderboardScreen() {
+      applyProfileAvatarAndFrame();
+      if (socket) socket.emit("requestLeaderboard");
+      renderLeaderboardScreen();
+      playClickSound();
+      showScreen("leaderboardScreen");
+    }
+
+    function setProfileNotice(msg) {
+      const el = document.getElementById("profileNotice");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = "#fef08a";
+    }
+
+    function renderProfileContent() {
+      const t = texts[getCurrentLang()];
+      const pieceSet = PIECE_SETS.find(p => p.id === equipState.equippedPiece) || PIECE_SETS[0];
+      const boardSet = BOARD_SETS.find(b => b.id === equipState.equippedBoard) || BOARD_SETS[0];
+      const avatarObj = PIECE_AVATARS.find(a => a.id === equipState.equippedAvatar) || PIECE_AVATARS[0];
+      const frameObj = PROFILE_FRAMES.find(f => f.id === equipState.equippedFrame) || PROFILE_FRAMES[0];
+      const gCount = equipState.gamesPlayedTotal || 0;
+      const prog = calculateLevelProgress(gCount);
+
+      document.getElementById("profileHeroName").textContent = account ? account.name : "O'yinchi";
+      document.getElementById("profileHeroId").textContent = `ID: ${account ? account.id : "000000000"}`;
+      document.getElementById("profileRankLabel").textContent = `Rank: ${getRankNameForLevel(prog.level)}`;
+
+      document.getElementById("infoPieceTitle").textContent = pieceSet.name;
+      const wGlyph = document.getElementById("infoWhitePieceGlyph");
+      const bGlyph = document.getElementById("infoBlackPieceGlyph");
+      wGlyph.style.textShadow = pieceSet.whiteShadow;
+      bGlyph.style.color = pieceSet.blackColor;
+      bGlyph.style.textShadow = pieceSet.blackShadow;
+
+      document.getElementById("infoBoardTitle").textContent = boardSet.name;
+      const bSwatch = document.getElementById("infoBoardSwatch");
+      bSwatch.style.background = `linear-gradient(90deg,${boardSet.light} 50%,${boardSet.dark} 50%)`;
+      bSwatch.style.border = `1px solid ${boardSet.border}`;
+      bSwatch.style.color = boardSet.tagDark;
+
+      document.getElementById("statGamesPlayedVal").textContent = String(gCount);
+      document.getElementById("statCurrentLevelVal").textContent = `${prog.level} / 100`;
+      document.getElementById("statAvatarVal").textContent = avatarObj.name;
+      document.getElementById("statFrameVal").textContent = frameObj.name;
+
+      document.getElementById("tabProfileInfoBtn").classList.toggle("active", currentProfileTab === "info");
+      document.getElementById("tabProfileAvatarsBtn").classList.toggle("active", currentProfileTab === "avatars");
+      document.getElementById("tabProfileFramesBtn").classList.toggle("active", currentProfileTab === "frames");
+
+      const infoPanel = document.getElementById("profileInfoPanel");
+      const gridPanel = document.getElementById("profileGridPanel");
+
+      if (currentProfileTab === "info") {
+        infoPanel.style.display = "flex";
+        gridPanel.style.display = "none";
+        return;
+      }
+
+      infoPanel.style.display = "none";
+      gridPanel.style.display = "grid";
+      gridPanel.innerHTML = "";
+
+      if (currentProfileTab === "avatars") {
+        PIECE_AVATARS.forEach(av => {
+          const using = equipState.equippedAvatar === av.id;
+          const card = document.createElement("div");
+          card.className = `equip-item-card ${using ? "equipped" : ""}`;
+          card.innerHTML = `
+            ${using ? `<span class="using-ribbon">${t.usingLabel}</span>` : `<span class="equip-rarity">${t.freeLabel}</span>`}
+            <div class="equip-name">${av.name}</div>
+            <div class="equip-preview-pair">
+              <span class="preview-piece white-piece-solid">${av.glyph}</span>
+            </div>
+            <button type="button" class="equip-action-btn ${using ? "btn-using-skin" : "btn-use-skin"}" ${using ? "disabled" : ""}>${using ? t.usingLabel : t.useLabel}</button>
+          `;
+          if (!using) {
+            card.querySelector("button").addEventListener("click", () => {
+              equipState.equippedAvatar = av.id;
+              saveEquipmentState();
+              applyProfileAvatarAndFrame();
+              renderProfileContent();
+              playClickSound();
+              setProfileNotice(t.avatarSelectedMsg.replace("{name}", av.name));
+            });
+          }
+          gridPanel.appendChild(card);
+        });
+      } else if (currentProfileTab === "frames") {
+        PROFILE_FRAMES.forEach(fr => {
+          const using = equipState.equippedFrame === fr.id;
+          const card = document.createElement("div");
+          card.className = `equip-item-card ${using ? "equipped" : ""}`;
+          card.innerHTML = `
+            ${using ? `<span class="using-ribbon">${t.usingLabel}</span>` : `<span class="equip-rarity">${t.freeLabel}</span>`}
+            <div class="equip-name">${fr.name}</div>
+            <div class="frame-swatch-box" style="border-color:${fr.color};box-shadow:${fr.glow};"></div>
+            <button type="button" class="equip-action-btn ${using ? "btn-using-skin" : "btn-use-skin"}" ${using ? "disabled" : ""}>${using ? t.usingLabel : t.useLabel}</button>
+          `;
+          if (!using) {
+            card.querySelector("button").addEventListener("click", () => {
+              equipState.equippedFrame = fr.id;
+              saveEquipmentState();
+              applyProfileAvatarAndFrame();
+              renderProfileContent();
+              playClickSound();
+              setProfileNotice(t.frameSelectedMsg.replace("{name}", fr.name));
+            });
+          }
+          gridPanel.appendChild(card);
+        });
+      }
+    }
+
+    function openProfileScreen(tab = "info") {
+      currentProfileTab = tab;
+      applyVisualEquipmentToBoard();
+      renderProfileContent();
+      setProfileNotice(texts[getCurrentLang()].profileNoticeDefault);
+      playClickSound();
+      showScreen("profileScreen");
+    }
+
+    function updateRewardTimersUI() {
+      const lang = getCurrentLang();
+      const t = texts[lang];
+      const now = Date.now();
+      const freeRemaining = (equipState.lastFreeRewardAt || 0) + FREE_REWARD_COOLDOWN_MS - now;
+      const crystalRemaining = (equipState.lastCrystalRewardAt || 0) + CRYSTAL_REWARD_COOLDOWN_MS - now;
+
+      const freeCard = document.getElementById("freeRewardsCard");
+      const freeSub = document.getElementById("freeRewardSub");
+      const freeDot = document.getElementById("freeRewardDot");
+      if (freeCard && freeSub && freeDot) {
+        if (freeRemaining <= 0) {
+          freeCard.classList.remove("locked-reward");
+          freeDot.style.display = "inline-flex";
+          freeSub.textContent = `+50 🪙 ${t.readyLabel}`;
+        } else {
+          freeCard.classList.add("locked-reward");
+          freeDot.style.display = "none";
+          freeSub.textContent = formatDurationHMS(freeRemaining);
+        }
+      }
+
+      const crystalCard = document.getElementById("crystalBoxCard");
+      const crystalSub = document.getElementById("crystalRewardSub");
+      const crystalDot = document.getElementById("crystalRewardDot");
+      if (crystalCard && crystalSub && crystalDot) {
+        if (crystalRemaining <= 0) {
+          crystalCard.classList.remove("locked-reward");
+          crystalDot.style.display = "inline-flex";
+          crystalSub.textContent = `+5 💎 ${t.readyLabel}`;
+        } else {
+          crystalCard.classList.add("locked-reward");
+          crystalDot.style.display = "none";
+          crystalSub.textContent = formatDurationDaysHMS(crystalRemaining);
+        }
+      }
+
+      const slot1 = document.getElementById("chestSlot1");
+      const label1 = document.getElementById("chest1Label");
+      const timer1 = document.getElementById("chest1Timer");
+      const threeHRem = (equipState.lastThreeHourCoinAt || 0) + THREE_HOURS_MS - now;
+      if (slot1 && label1 && timer1) {
+        label1.textContent = "+10 🪙 (3h)";
+        slot1.classList.remove("ready-slot", "claimed-slot");
+        if (threeHRem <= 0) {
+          slot1.classList.add("ready-slot");
+          timer1.textContent = t.readyLabel;
+        } else {
+          timer1.textContent = formatDurationHMS(threeHRem);
+        }
+      }
+
+      const slot2 = document.getElementById("chestSlot2");
+      const label2 = document.getElementById("chest2Label");
+      const timer2 = document.getElementById("chest2Timer");
+      const gCount = equipState.gamesPlayedTotal || 0;
+      if (slot2 && label2 && timer2) {
+        label2.textContent = "+100 🪙";
+        slot2.classList.remove("ready-slot", "claimed-slot");
+        if (equipState.coinQuest10Claimed) {
+          slot2.classList.add("claimed-slot");
+          timer2.textContent = t.claimedLabel;
+        } else if (gCount >= 10) {
+          slot2.classList.add("ready-slot");
+          timer2.textContent = `${Math.min(gCount, 10)}/10 ✅`;
+        } else {
+          timer2.textContent = `${gCount}/10`;
+        }
+      }
+
+      const slot3 = document.getElementById("chestSlot3");
+      const label3 = document.getElementById("chest3Label");
+      const timer3 = document.getElementById("chest3Timer");
+      const weekRem = (equipState.lastWeeklyCrystalChestAt || 0) + WEEKLY_CHEST_COOLDOWN_MS - now;
+      if (slot3 && label3 && timer3) {
+        label3.textContent = "+5 💎 (7d)";
+        slot3.classList.remove("ready-slot", "claimed-slot");
+        if (weekRem <= 0) {
+          slot3.classList.add("ready-slot");
+          timer3.textContent = t.readyLabel;
+        } else {
+          timer3.textContent = formatDurationDaysHMS(weekRem);
+        }
+      }
+
+      const slot4 = document.getElementById("chestSlot4");
+      const label4 = document.getElementById("chest4Label");
+      const timer4 = document.getElementById("chest4Timer");
+      if (slot4 && label4 && timer4) {
+        label4.textContent = "+10 💎";
+        slot4.classList.remove("ready-slot", "claimed-slot");
+        if (equipState.gemQuest50Claimed) {
+          slot4.classList.add("claimed-slot");
+          timer4.textContent = t.claimedLabel;
+        } else if (gCount >= 50) {
+          slot4.classList.add("ready-slot");
+          timer4.textContent = `${Math.min(gCount, 50)}/50 ✅`;
+        } else {
+          timer4.textContent = `${gCount}/50`;
+        }
+      }
+    }
+
+    function applyModeRewardsOnEnd() {
+      const t = texts[getCurrentLang()];
+      const noticeParts = [];
+
+      if (vsBot) {
+        if (botCrystalEntryPaid) {
+          botCrystalEntryPaid = false;
+          if (endReason === "stalemate") {
+            equipState.gems += 1;
+            equipState.coins += 50;
+            noticeParts.push(t.botDrawRewardMsg);
+          } else {
+            const winner = turn === "white" ? "black" : "white";
+            if (winner === "white") {
+              equipState.gems += 2;
+              equipState.coins += 100;
+              noticeParts.push(t.botWinRewardMsg);
+            } else {
+              noticeParts.push(t.botLoseNoRewardMsg);
+            }
+          }
+        }
+      } else if (isOnlineGame && isFriendOnlineGame) {
+        equipState.gems += 2;
+        equipState.coins += 100;
+        noticeParts.push(t.friendMatchRewardMsg);
+      }
+
+      return noticeParts;
+    }
+
+    function incrementPlayedGamesCount() {
+      const prevProg = calculateLevelProgress(equipState.gamesPlayedTotal || 0);
+      equipState.gamesPlayedTotal = (equipState.gamesPlayedTotal || 0) + 1;
+      const newProg = calculateLevelProgress(equipState.gamesPlayedTotal);
+
+      let prevRewarded = typeof equipState.highestRewardedLevel === "number"
+        ? equipState.highestRewardedLevel
+        : prevProg.level;
+      if (prevRewarded < 1) prevRewarded = 1;
+
+      let totalCoinsEarnedFromLevelUp = 0;
+      if (newProg.level > prevRewarded) {
+        for (let lvl = prevRewarded + 1; lvl <= newProg.level; lvl++) {
+          totalCoinsEarnedFromLevelUp += getLevelUpCoinReward(lvl);
+        }
+        equipState.highestRewardedLevel = newProg.level;
+        equipState.coins += totalCoinsEarnedFromLevelUp;
+      }
+
+      const modeRewardNotices = applyModeRewardsOnEnd();
+
+      saveEquipmentState();
+      applyVisualEquipmentToBoard();
+      updateRewardTimersUI();
+      registerUserOnServer();
+
+      const t = texts[getCurrentLang()];
+      const allNotices = [...modeRewardNotices];
+      if (totalCoinsEarnedFromLevelUp > 0) {
+        allNotices.push(
+          t.levelUpCoinsMsg
+            .replace("{level}", newProg.level)
+            .replace("{coins}", formatCurrencyNum(totalCoinsEarnedFromLevelUp))
+        );
+      }
+
+      if (allNotices.length > 0) {
+        showLobbyNotice("custom", allNotices.join(" • "));
+      }
+
+      if (document.getElementById("leaderboardScreen").classList.contains("active")) {
+        renderLeaderboardScreen();
+      }
+    }
+
+    function handleChestSlotClick(chestNum) {
+      const now = Date.now();
+      const gCount = equipState.gamesPlayedTotal || 0;
+
+      if (chestNum === 1) {
+        const rem = (equipState.lastThreeHourCoinAt || 0) + THREE_HOURS_MS - now;
+        if (rem > 0) {
+          showLobbyNotice("chest3hWait", rem);
+          return;
+        }
+        equipState.coins += 10;
+        equipState.lastThreeHourCoinAt = now;
+        saveEquipmentState();
+        applyVisualEquipmentToBoard();
+        updateRewardTimersUI();
+        playWinFanfare();
+        showLobbyNotice("chest3hClaimed");
+        return;
+      }
+
+      if (chestNum === 2) {
+        if (equipState.coinQuest10Claimed) {
+          showLobbyNotice("questAlreadyClaimed");
+          return;
+        }
+        if (gCount < 10) {
+          showLobbyNotice("quest10Wait", 10 - gCount);
+          return;
+        }
+        equipState.coins += 100;
+        equipState.coinQuest10Claimed = true;
+        saveEquipmentState();
+        applyVisualEquipmentToBoard();
+        updateRewardTimersUI();
+        playWinFanfare();
+        showLobbyNotice("quest10Claimed");
+        return;
+      }
+
+      if (chestNum === 3) {
+        const rem = (equipState.lastWeeklyCrystalChestAt || 0) + WEEKLY_CHEST_COOLDOWN_MS - now;
+        if (rem > 0) {
+          showLobbyNotice("chest7dWait", rem);
+          return;
+        }
+        equipState.gems += 5;
+        equipState.lastWeeklyCrystalChestAt = now;
+        saveEquipmentState();
+        applyVisualEquipmentToBoard();
+        updateRewardTimersUI();
+        playWinFanfare();
+        showLobbyNotice("chest7dClaimed");
+        return;
+      }
+
+      if (chestNum === 4) {
+        if (equipState.gemQuest50Claimed) {
+          showLobbyNotice("questAlreadyClaimed");
+          return;
+        }
+        if (gCount < 50) {
+          showLobbyNotice("quest50Wait", 50 - gCount);
+          return;
+        }
+        equipState.gems += 10;
+        equipState.gemQuest50Claimed = true;
+        saveEquipmentState();
+        applyVisualEquipmentToBoard();
+        updateRewardTimersUI();
+        playWinFanfare();
+        showLobbyNotice("quest50Claimed");
+      }
+    }
+
+    function applyVisualEquipmentToBoard() {
+      const pieceSet = PIECE_SETS.find(p => p.id === equipState.equippedPiece) || PIECE_SETS[0];
+      const boardSet = BOARD_SETS.find(b => b.id === equipState.equippedBoard) || BOARD_SETS[0];
+      const root = document.documentElement.style;
+      root.setProperty("--white-piece-color", "#ffffff");
+      root.setProperty("--white-piece-shadow", pieceSet.whiteShadow);
+      root.setProperty("--black-piece-color", pieceSet.blackColor);
+      root.setProperty("--black-piece-shadow", pieceSet.blackShadow);
+      root.setProperty("--board-light", boardSet.light);
+      root.setProperty("--board-dark", boardSet.dark);
+      root.setProperty("--board-border", boardSet.border);
+      root.setProperty("--tag-light", boardSet.tagLight);
+      root.setProperty("--tag-dark", boardSet.tagDark);
+
+      document.querySelectorAll(".coins-count-val").forEach(el => { el.textContent = formatCurrencyNum(equipState.coins); });
+      document.querySelectorAll(".gems-count-val").forEach(el => { el.textContent = formatCurrencyNum(equipState.gems); });
+      applyProfileAvatarAndFrame();
+    }
+
+    function setEquipNotice(msg, isError = false) {
+      const noticeEl = document.getElementById("equipNotice");
+      if (!noticeEl) return;
+      noticeEl.textContent = msg;
+      noticeEl.style.color = isError ? "#fca5a5" : "#fef08a";
+    }
+
+    function handlePieceAction(pieceId) {
+      const t = texts[getCurrentLang()];
+      const item = PIECE_SETS.find(p => p.id === pieceId);
+      if (!item) return;
+      if (equipState.ownedPieces.includes(pieceId)) {
+        equipState.equippedPiece = pieceId;
+        saveEquipmentState();
+        applyVisualEquipmentToBoard();
+        renderEquipmentGrid();
+        renderBoard();
+        playClickSound();
+        setEquipNotice(t.pieceSelectedMsg.replace("{name}", item.name));
+        return;
+      }
+      if (item.priceGem > 0) {
+        if (equipState.gems < item.priceGem) {
+          playClickSound();
+          setEquipNotice(t.needGemsMsg.replace("{name}", item.name).replace("{gems}", item.priceGem), true);
+          return;
+        }
+        equipState.gems -= item.priceGem;
+      } else {
+        if (equipState.coins < item.priceCoin) {
+          playClickSound();
+          setEquipNotice(t.needCoinsMsg.replace("{name}", item.name).replace("{coins}", formatCurrencyNum(item.priceCoin)), true);
+          return;
+        }
+        equipState.coins -= item.priceCoin;
+      }
+      equipState.ownedPieces.push(pieceId);
+      equipState.equippedPiece = pieceId;
+      saveEquipmentState();
+      applyVisualEquipmentToBoard();
+      renderEquipmentGrid();
+      renderBoard();
+      playWinFanfare();
+      setEquipNotice(t.pieceBoughtMsg.replace("{name}", item.name));
+    }
+
+    function handleBoardAction(boardId) {
+      const t = texts[getCurrentLang()];
+      const item = BOARD_SETS.find(b => b.id === boardId);
+      if (!item) return;
+      if (equipState.ownedBoards.includes(boardId)) {
+        equipState.equippedBoard = boardId;
+        saveEquipmentState();
+        applyVisualEquipmentToBoard();
+        renderEquipmentGrid();
+        renderBoard();
+        playClickSound();
+        setEquipNotice(t.boardSelectedMsg.replace("{name}", item.name));
+        return;
+      }
+      if (item.priceGem > 0) {
+        if (equipState.gems < item.priceGem) {
+          playClickSound();
+          setEquipNotice(t.needGemsMsg.replace("{name}", item.name).replace("{gems}", item.priceGem), true);
+          return;
+        }
+        equipState.gems -= item.priceGem;
+      } else {
+        if (equipState.coins < item.priceCoin) {
+          playClickSound();
+          setEquipNotice(t.needCoinsMsg.replace("{name}", item.name).replace("{coins}", formatCurrencyNum(item.priceCoin)), true);
+          return;
+        }
+        equipState.coins -= item.priceCoin;
+      }
+      equipState.ownedBoards.push(boardId);
+      equipState.equippedBoard = boardId;
+      saveEquipmentState();
+      applyVisualEquipmentToBoard();
+      renderEquipmentGrid();
+      renderBoard();
+      playWinFanfare();
+      setEquipNotice(t.boardBoughtMsg.replace("{name}", item.name));
+    }
+
+    function renderEquipmentGrid() {
+      const t = texts[getCurrentLang()];
+      const gridEl = document.getElementById("equipGrid");
+      if (!gridEl) return;
+      gridEl.innerHTML = "";
+      if (currentEquipTab === "pieces") {
+        PIECE_SETS.forEach(item => {
+          const owned = equipState.ownedPieces.includes(item.id);
+          const using = equipState.equippedPiece === item.id;
+          const card = document.createElement("div");
+          card.className = `equip-item-card ${item.rarityClass} ${using ? "equipped" : ""}`;
+          const topBadge = using ? `<span class="using-ribbon">${t.usingLabel}</span>` : `<span class="equip-rarity">${item.rarity}</span>`;
+          let btnHtml = "";
+          if (using) {
+            btnHtml = `<button type="button" class="equip-action-btn btn-using-skin" disabled>${t.usingLabel}</button>`;
+          } else if (owned) {
+            btnHtml = `<button type="button" class="equip-action-btn btn-use-skin" data-piece-id="${item.id}">${t.useLabel}</button>`;
+          } else if (item.priceGem > 0) {
+            btnHtml = `<button type="button" class="equip-action-btn btn-buy-gem" data-piece-id="${item.id}">💎 ${item.priceGem}</button>`;
+          } else {
+            btnHtml = `<button type="button" class="equip-action-btn btn-buy-coin" data-piece-id="${item.id}">🪙 ${formatCurrencyNum(item.priceCoin)}</button>`;
+          }
+          card.innerHTML = `
+            ${topBadge}
+            <div class="equip-name">${item.name}</div>
+            <div class="equip-preview-pair">
+              <span class="preview-piece white-piece-solid" style="text-shadow:${item.whiteShadow};">♘</span>
+              <span class="preview-piece" style="color:${item.blackColor};text-shadow:${item.blackShadow};">♞</span>
+            </div>
+            ${btnHtml}
+          `;
+          const actBtn = card.querySelector("button[data-piece-id]");
+          if (actBtn) actBtn.addEventListener("click", () => handlePieceAction(item.id));
+          gridEl.appendChild(card);
+        });
+      } else {
+        BOARD_SETS.forEach(item => {
+          const owned = equipState.ownedBoards.includes(item.id);
+          const using = equipState.equippedBoard === item.id;
+          const card = document.createElement("div");
+          card.className = `equip-item-card ${item.rarityClass} ${using ? "equipped" : ""}`;
+          const topBadge = using ? `<span class="using-ribbon">${t.usingLabel}</span>` : `<span class="equip-rarity">${item.rarity}</span>`;
+          let btnHtml = "";
+          if (using) {
+            btnHtml = `<button type="button" class="equip-action-btn btn-using-skin" disabled>${t.usingLabel}</button>`;
+          } else if (owned) {
+            btnHtml = `<button type="button" class="equip-action-btn btn-use-skin" data-board-id="${item.id}">${t.useLabel}</button>`;
+          } else if (item.priceGem > 0) {
+            btnHtml = `<button type="button" class="equip-action-btn btn-buy-gem" data-board-id="${item.id}">💎 ${item.priceGem}</button>`;
+          } else {
+            btnHtml = `<button type="button" class="equip-action-btn btn-buy-coin" data-board-id="${item.id}">🪙 ${formatCurrencyNum(item.priceCoin)}</button>`;
+          }
+          card.innerHTML = `
+            ${topBadge}
+            <div class="equip-name">${item.name}</div>
+            <div class="equip-preview-pair" style="background:linear-gradient(90deg,${item.light} 50%,${item.dark} 50%);border:1px solid ${item.border};">
+              <span class="preview-piece" style="color:${item.tagDark};">▦</span>
+            </div>
+            ${btnHtml}
+          `;
+          const actBtn = card.querySelector("button[data-board-id]");
+          if (actBtn) actBtn.addEventListener("click", () => handleBoardAction(item.id));
+          gridEl.appendChild(card);
+        });
+      }
+    }
+
+    function openEquipmentScreen(tab = "pieces") {
+      const t = texts[getCurrentLang()];
+      currentEquipTab = tab;
+      document.getElementById("tabPiecesBtn").classList.toggle("active", tab === "pieces");
+      document.getElementById("tabBoardsBtn").classList.toggle("active", tab === "boards");
+      applyVisualEquipmentToBoard();
+      renderEquipmentGrid();
+      setEquipNotice(t.equipNoticeDefault);
+      playClickSound();
+      showScreen("equipmentScreen");
+    }
+
     let introDismissed = false;
     function dismissIntro() {
       if (introDismissed) return;
@@ -327,19 +2077,127 @@
       setTimeout(() => { intro.classList.add("hidden"); }, 600);
     }
 
+    function switchAuthTab(type, btnEl) {
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById(type + 'AuthForm').classList.add('active');
+      document.getElementById("authErrorMsg").textContent = "";
+    }
+
+    function refreshLobbyBanner() {
+      const t = texts[getCurrentLang()];
+      const banner = document.getElementById("inviteBanner");
+      if (!banner || !lobbyBannerState.type) return;
+      banner.style.display = "block";
+      if (lobbyBannerState.type === "freeClaimed") {
+        banner.textContent = t.freeRewardClaimedMsg;
+      } else if (lobbyBannerState.type === "freeWait") {
+        banner.textContent = t.freeRewardWaitMsg.replace("{time}", formatDurationHMS(lobbyBannerState.payload));
+      } else if (lobbyBannerState.type === "crystalClaimed") {
+        banner.textContent = t.crystalRewardClaimedMsg;
+      } else if (lobbyBannerState.type === "crystalWait") {
+        banner.textContent = t.crystalRewardWaitMsg.replace("{time}", formatDurationDaysHMS(lobbyBannerState.payload));
+      } else if (lobbyBannerState.type === "chest3hClaimed") {
+        banner.textContent = t.chest3hClaimedMsg;
+      } else if (lobbyBannerState.type === "chest3hWait") {
+        banner.textContent = t.chest3hWaitMsg.replace("{time}", formatDurationHMS(lobbyBannerState.payload));
+      } else if (lobbyBannerState.type === "chest7dClaimed") {
+        banner.textContent = t.chest7dClaimedMsg;
+      } else if (lobbyBannerState.type === "chest7dWait") {
+        banner.textContent = t.chest7dWaitMsg.replace("{time}", formatDurationDaysHMS(lobbyBannerState.payload));
+      } else if (lobbyBannerState.type === "quest10Claimed") {
+        banner.textContent = t.quest10ClaimedMsg;
+      } else if (lobbyBannerState.type === "quest10Wait") {
+        banner.textContent = t.quest10WaitMsg.replace("{count}", lobbyBannerState.payload);
+      } else if (lobbyBannerState.type === "quest50Claimed") {
+        banner.textContent = t.quest50ClaimedMsg;
+      } else if (lobbyBannerState.type === "quest50Wait") {
+        banner.textContent = t.quest50WaitMsg.replace("{count}", lobbyBannerState.payload);
+      } else if (lobbyBannerState.type === "questAlreadyClaimed") {
+        banner.textContent = t.questAlreadyClaimedMsg;
+      } else if (lobbyBannerState.type === "copied") {
+        banner.textContent = `📋 ID: ${lobbyBannerState.payload}`;
+      } else if (lobbyBannerState.type === "custom") {
+        banner.textContent = String(lobbyBannerState.payload || "");
+      }
+    }
+
+    function showLobbyNotice(type, payload = null) {
+      playClickSound();
+      lobbyBannerState = { type, payload };
+      refreshLobbyBanner();
+      if (bannerHideTimeout) clearTimeout(bannerHideTimeout);
+      bannerHideTimeout = setTimeout(() => {
+        clearBannerNotice();
+      }, BANNER_AUTO_HIDE_MS);
+    }
+
     const texts = {
       uz: {
         introTitle: "SHAXMAT SALTANATI", introSub: "Tayyorlanmoqda...",
-        onboardTitle: "♟️ Shaxmat", onboardSubtitle: "Akkount yarating va 9 xonali ID oling",
-        onboardLangLabel: "Ilova tili:", nicknameLabel: "Ismingiz (Nik):", nicknamePlaceholder: "Masalan: Suxrob",
-        createAccountBtn: "Akkount yaratish", menuTitle: "♟️ Shaxmat", menuSubtitle: "Onlayn, do'stlar va AI bot bilan",
-        myIdLabel: "Sizning 9 xonali ID:", botDiffLabel: "Bot (AI) darajasi:", optBotEasy: "🟢 Oson bot",
-        optBotMedium: "🟡 O'rtacha bot", optBotHard: "🔴 Qiyin bot (Minimax)", startBotBtn: "🤖 Bot bilan o'ynash",
-        startPvpBtn: "👥 2 kishilik o'yin", friendsBtn: "🌐 Do'stlar taxtachasi", settingsBtn: "⚙️ Sozlamalar",
-        friendsTitle: "👥 Do'stlar", friendsSubtitle: "9 xonali ID orqali do'st qo'shing", friendIdPlaceholder: "9 xonali ID",
-        addFriendBtn: "Qo'shish", forgetAllBtn: "🗑️ Barchasini unutish", removeFriendBtn: "Unutish",
-        onlineText: "Onlayn", offlineText: "Oflayn", inviteBtn: "Taklif qilish", invitedMsg: "ga taklif yuborildi!",
-        invalidIdMsg: "Faqat 9 ta raqam kiriting!", selfIdMsg: "O'zingizning ID'ingiz!", noFriendsMsg: "Hali do'stlar yo'q.",
+        onboardTitle: "♟️ Shaxmat", onboardSubtitle: "Kirish usulini tanlang",
+        onboardLangLabel: "Ilova tili:", guestTabBtn: "Mehmon", emailTabBtn: "Email",
+        nicknameLabel: "Ismingiz (Nik):", nicknamePlaceholder: "Masalan: Suxrob",
+        emailFieldLabel: "Email:", passwordFieldLabel: "Parol:",
+        emailPlaceholder: "email@example.com", passwordPlaceholder: "Parol",
+        invalidEmailMsg: "To'g'ri email manzil kiriting!",
+        createGuestBtn: "Mehmon bo'lib kirish", createEmailBtn: "Email bilan kirish",
+        freeRewardTitle: "Bepul Mukofot", crystalRewardTitle: "Kristal", leaderboardsTitle: "Reyting",
+        leaderboardsSub: "Darajalar", lbHeaderTitle: "Reyting",
+        lbNoticeDefault: "O'yinchilar daraja (Level 1 — 100) bo'yicha saralangan.", youTag: "Siz",
+        readyLabel: "Tayyor", claimedLabel: "Olingan", freeLabel: "BEPUL",
+        friendsModeTitle: "Do'stlar (Friends)", friendsModeSub: "🤝 Har o'yinda +2 💎 va +100 🪙",
+        classicModeTitle: "Klassik Shaxmat", classicModeSub: "👥 2 kishilik o'yin",
+        quickModeTitle: "Tezkor Shaxmat", quickModeSub: "⚡ 3:00 Blits o'yin",
+        botDiffLabel: "Bot (AI) darajasi:", optBotEasy: "🟢 Oson bot",
+        optBotMedium: "🟡 O'rtacha bot", optBotHard: "🔴 Qiyin bot (Minimax)",
+        botModeTitle: "Kompyuterga qarshi", botModeSub: "💎 -1 | Yutsa +2💎 +100🪙",
+        needCrystalForBotMsg: "⚠️ Bot bilan o'ynash uchun kamida 1 ta kristal (💎) kerak!",
+        botWinRewardMsg: "🏆 Bot yutildi! +2 💎 va +100 🪙 qaytarildi!",
+        botDrawRewardMsg: "🤝 Durang! +1 💎 va +50 🪙 qaytarildi!",
+        botLoseNoRewardMsg: "😞 Yutqazdingiz. Kirishdagi 1 💎 qaytmadi.",
+        friendMatchRewardMsg: "🤝 Do'stlar o'yini yakunlandi! +2 💎 va +100 🪙 berildi!",
+        newsModeTitle: "Yangiliklar va Reklama", newsModeSub: "📢 +10 💎 Bonus",
+        newsHeaderTitle: "Yangiliklar va Reklama",
+        filterNewsAllBtn: "Barchasi", filterNewsOnlyBtn: "Yangiliklar", filterAdsOnlyBtn: "Reklama",
+        newsNoticeDefault: "Telegram guruhimizga obuna bo'ling va +10 💎 kristall oling!",
+        tgBonusClaimedMsg: "🎉 Tabriklaymiz! Telegram guruhimizga obuna bo'lganingiz uchun +10 💎 kristall qo'shildi!",
+        tgBonusAlreadyMsg: "✅ Siz ushbu Telegram obuna bonusini (+10 💎) allaqachon olgansiz.",
+        levelUpCoinsMsg: "⬆️ Tabriklaymiz! {level}-levelga chiqdingiz va +{coins} 🪙 tanga oldingiz!",
+        navHome: "Bosh sahifa", navNews: "Yangiliklar", navEquip: "Jihozlar",
+        profileHeaderTitle: "Profil", profileNoticeDefault: "Shaxmat donalari avatarlari tekin beriladi.",
+        avatarSelectedMsg: "✅ \"{name}\" avatari tanlandi!",
+        frameSelectedMsg: "✅ \"{name}\" ramkasi tanlandi!",
+        statGamesPlayedLabel: "O'ynalgan o'yinlar:",
+        statCurrentLevelLabel: "Joriy daraja (Level):",
+        statAvatarLabel: "Tanlangan avatar:",
+        statFrameLabel: "Tanlangan ramka:",
+        nextLevelProgressLabel: "{cur} / {need} o'yin (keyingi daraja)",
+        maxLevelReachedLabel: "Maksimal daraja (100)!",
+        nickPromptText: "Yangi nikni kiriting:",
+        equipHeaderTitle: "Jihozlar", tabPiecesBtn: "♘ Donalar", tabBoardsBtn: "▦ Taxtalar",
+        equipNoticeDefault: "Doskalar 600 🪙, Legendary/Epic/Rare donalar 20 💎 kristalldan!",
+        usingLabel: "TANLANGAN", useLabel: "Tanlash",
+        pieceSelectedMsg: "✅ \"{name}\" donalari tanlandi!",
+        pieceBoughtMsg: "🎉 \"{name}\" donalari sotib olindi va tanlandi!",
+        boardSelectedMsg: "✅ \"{name}\" taxtasi tanlandi!",
+        boardBoughtMsg: "🎉 \"{name}\" taxtasi sotib olindi va tanlandi!",
+        needGemsMsg: "⚠️ \"{name}\" uchun {gems} 💎 kerak!",
+        needCoinsMsg: "⚠️ \"{name}\" uchun {coins} 🪙 kerak!",
+        freeRewardClaimedMsg: "🎁 +50 tanga (🪙) olindi! Keyingi mukofot 24 soatdan keyin.",
+        freeRewardWaitMsg: "⏳ Bepul mukofot 24 soatda bir beriladi. Qolgan vaqt: {time}",
+        crystalRewardClaimedMsg: "💎 +5 olmos kristall olindi! Keyingi kristall 7 kundan keyin.",
+        crystalRewardWaitMsg: "⏳ Kristal har 7 kunda bir marta beriladi. Qolgan vaqt: {time}",
+        chest3hClaimedMsg: "🪙 +10 tanga olindi! Keyingi 3 soatlik tanga taymeri boshlandi.",
+        chest3hWaitMsg: "⏳ 3 soatlik tanga hali tayyor emas. Qolgan vaqt: {time}",
+        chest7dClaimedMsg: "💎 +5 kristal olindi! Keyingi haftalik kristal 7 kundan keyin.",
+        chest7dWaitMsg: "⏳ Haftalik kristal hali tayyor emas. Qolgan vaqt: {time}",
+        quest10ClaimedMsg: "🎉 10 ta o'yin vazifasi bajarildi! +100 tanga (🪙) qo'shildi.",
+        quest10WaitMsg: "🎯 10 ta o'yin uchun +100 tanga olishga yana {count} ta o'yin kerak.",
+        quest50ClaimedMsg: "🏆 50 ta o'yin vazifasi bajarildi! +10 kristal (💎) qo'shildi.",
+        quest50WaitMsg: "🏆 50 ta o'yin uchun +10 kristal olishga yana {count} ta o'yin kerak.",
+        questAlreadyClaimedMsg: "✅ Bu vazifa mukofoti allaqachon olingan.",
         backBtn: "Orqaga", exitBtn: "❌ Ilovadan chiqish", exitConfirm: "Chiqmoqchimisiz?", exitClosedMsg: "Ilova yopildi.",
         timeLabel: "O'yin vaqti:", optBlitz: "⚡ Blits — 3 daqiqa", optRapid10: "⏱️ Tezkor — 10 daqiqa",
         optRapid15: "🕰️ O'rtacha — 15 daqiqa", optUnlimited: "♾️ Cheklovsiz", optCustom: "✏️ Qo'lda kiritish",
@@ -357,16 +2215,68 @@
       },
       en: {
         introTitle: "CHESS REALM", introSub: "Loading...",
-        onboardTitle: "♟️ Chess", onboardSubtitle: "Create an account and get a 9-digit ID",
-        onboardLangLabel: "App Language:", nicknameLabel: "Your Name (Nickname):", nicknamePlaceholder: "e.g. Alex",
-        createAccountBtn: "Create Account", menuTitle: "♟️ Chess", menuSubtitle: "Chess with friends, online & AI bot",
-        myIdLabel: "Your 9-digit ID:", botDiffLabel: "Bot (AI) Difficulty:", optBotEasy: "🟢 Easy Bot",
-        optBotMedium: "🟡 Medium Bot", optBotHard: "🔴 Hard Bot (Minimax)", startBotBtn: "🤖 Play vs Bot",
-        startPvpBtn: "👥 2 Players", friendsBtn: "🌐 Friends Board", settingsBtn: "⚙️ Settings",
-        friendsTitle: "👥 Friends", friendsSubtitle: "Add friends by 9-digit ID", friendIdPlaceholder: "9-digit ID",
-        addFriendBtn: "Add", forgetAllBtn: "🗑️ Forget All", removeFriendBtn: "Forget",
-        onlineText: "Online", offlineText: "Offline", inviteBtn: "Invite", invitedMsg: "has been invited!",
-        invalidIdMsg: "Enter valid 9 digits!", selfIdMsg: "You entered your own ID!", noFriendsMsg: "No friends added.",
+        onboardTitle: "♟️ Chess", onboardSubtitle: "Select login method",
+        onboardLangLabel: "App Language:", guestTabBtn: "Guest", emailTabBtn: "Email",
+        nicknameLabel: "Your Name (Nickname):", nicknamePlaceholder: "e.g. Alex",
+        emailFieldLabel: "Email:", passwordFieldLabel: "Password:",
+        emailPlaceholder: "email@example.com", passwordPlaceholder: "Password",
+        invalidEmailMsg: "Enter a valid email address!",
+        createGuestBtn: "Enter as Guest", createEmailBtn: "Sign in with Email",
+        freeRewardTitle: "Free Rewards", crystalRewardTitle: "Crystal", leaderboardsTitle: "Leaderboards",
+        leaderboardsSub: "Levels", lbHeaderTitle: "Leaderboards",
+        lbNoticeDefault: "Players sorted by level (Level 1 — 100).", youTag: "You",
+        readyLabel: "Ready", claimedLabel: "Claimed", freeLabel: "FREE",
+        friendsModeTitle: "Friends", friendsModeSub: "🤝 +2 💎 and +100 🪙 per match",
+        classicModeTitle: "Classic Chess", classicModeSub: "👥 2-player game",
+        quickModeTitle: "Quick Chess", quickModeSub: "⚡ 3:00 Blitz game",
+        botDiffLabel: "Bot (AI) Difficulty:", optBotEasy: "🟢 Easy Bot",
+        optBotMedium: "🟡 Medium Bot", optBotHard: "🔴 Hard Bot (Minimax)",
+        botModeTitle: "vs. Computer", botModeSub: "💎 -1 | Win +2💎 +100🪙",
+        needCrystalForBotMsg: "⚠️ You need at least 1 crystal (💎) to play vs Bot!",
+        botWinRewardMsg: "🏆 Bot defeated! Returned +2 💎 and +100 🪙!",
+        botDrawRewardMsg: "🤝 Draw! Returned +1 💎 and +50 🪙!",
+        botLoseNoRewardMsg: "😞 You lost. The 1 💎 entry crystal was not returned.",
+        friendMatchRewardMsg: "🤝 Friend match completed! Earned +2 💎 and +100 🪙!",
+        newsModeTitle: "News & Ads", newsModeSub: "📢 +10 💎 Bonus",
+        newsHeaderTitle: "News & Ads",
+        filterNewsAllBtn: "All", filterNewsOnlyBtn: "News", filterAdsOnlyBtn: "Ads",
+        newsNoticeDefault: "Join our Telegram group and claim +10 💎 crystals!",
+        tgBonusClaimedMsg: "🎉 Congrats! +10 💎 crystals added for joining our Telegram group!",
+        tgBonusAlreadyMsg: "✅ You have already claimed the +10 💎 Telegram bonus.",
+        levelUpCoinsMsg: "⬆️ Congrats! Reached Level {level} and earned +{coins} 🪙 coins!",
+        navHome: "Home", navNews: "News", navEquip: "Equipment",
+        profileHeaderTitle: "Profile", profileNoticeDefault: "Chess piece avatars are free to use.",
+        avatarSelectedMsg: "✅ \"{name}\" avatar selected!",
+        frameSelectedMsg: "✅ \"{name}\" frame selected!",
+        statGamesPlayedLabel: "Games played:",
+        statCurrentLevelLabel: "Current level:",
+        statAvatarLabel: "Selected avatar:",
+        statFrameLabel: "Selected frame:",
+        nextLevelProgressLabel: "{cur} / {need} games (next level)",
+        maxLevelReachedLabel: "Max Level (100) reached!",
+        nickPromptText: "Enter new nickname:",
+        equipHeaderTitle: "Equipment", tabPiecesBtn: "♘ Pieces", tabBoardsBtn: "▦ Boards",
+        equipNoticeDefault: "Boards cost 600 🪙, new Piece sets cost 20 💎 crystals!",
+        usingLabel: "USING", useLabel: "Use",
+        pieceSelectedMsg: "✅ \"{name}\" pieces equipped!",
+        pieceBoughtMsg: "🎉 \"{name}\" pieces purchased and equipped!",
+        boardSelectedMsg: "✅ \"{name}\" board equipped!",
+        boardBoughtMsg: "🎉 \"{name}\" board purchased and equipped!",
+        needGemsMsg: "⚠️ Need {gems} 💎 for \"{name}\"!",
+        needCoinsMsg: "⚠️ Need {coins} 🪙 for \"{name}\"!",
+        freeRewardClaimedMsg: "🎁 Claimed +50 coins (🪙)! Next reward in 24 hours.",
+        freeRewardWaitMsg: "⏳ Free Rewards available once every 24h. Remaining: {time}",
+        crystalRewardClaimedMsg: "💎 Claimed +5 crystals! Next crystal in 7 days.",
+        crystalRewardWaitMsg: "⏳ Crystal available once every 7 days. Remaining: {time}",
+        chest3hClaimedMsg: "🪙 Claimed +10 coins! 3-hour timer started.",
+        chest3hWaitMsg: "⏳ 3-hour coins not ready yet. Remaining: {time}",
+        chest7dClaimedMsg: "💎 Claimed +5 crystals! Weekly crystal timer started.",
+        chest7dWaitMsg: "⏳ Weekly crystal not ready yet. Remaining: {time}",
+        quest10ClaimedMsg: "🎉 10-game quest completed! +100 coins (🪙) awarded.",
+        quest10WaitMsg: "🎯 Play {count} more games to claim +100 coins.",
+        quest50ClaimedMsg: "🏆 50-game quest completed! +10 crystals (💎) awarded.",
+        quest50WaitMsg: "🏆 Play {count} more games to claim +10 crystals.",
+        questAlreadyClaimedMsg: "✅ This quest reward has already been claimed.",
         backBtn: "Back", exitBtn: "❌ Exit App", exitConfirm: "Are you sure to exit?", exitClosedMsg: "App exited.",
         timeLabel: "Time Control:", optBlitz: "⚡ Blitz — 3 min", optRapid10: "⏱️ Rapid — 10 min",
         optRapid15: "🕰️ Med — 15 min", optUnlimited: "♾️ Unlimited", optCustom: "✏️ Custom time",
@@ -384,16 +2294,68 @@
       },
       ru: {
         introTitle: "ШАХМАТНОЕ КОРОЛЕВСТВО", introSub: "Загрузка...",
-        onboardTitle: "♟️ Шахматы", onboardSubtitle: "Создайте аккаунт и получите 9-значный ID",
-        onboardLangLabel: "Язык приложения:", nicknameLabel: "Ваше имя (Ник):", nicknamePlaceholder: "Например: Сухроб",
-        createAccountBtn: "Создать аккаунт", menuTitle: "♟️ Шахматы", menuSubtitle: "Шахматы с друзьями, онлайн и с AI ботом",
-        myIdLabel: "Ваш 9-значный ID:", botDiffLabel: "Уровень бота (AI):", optBotEasy: "🟢 Лёгкий бот",
-        optBotMedium: "🟡 Средний бот", optBotHard: "🔴 Сложный бот (Minimax)", startBotBtn: "🤖 Играть с ботом",
-        startPvpBtn: "👥 Игра на двоих", friendsBtn: "🌐 Доска друзей", settingsBtn: "⚙️ Настройки",
-        friendsTitle: "👥 Друзья", friendsSubtitle: "Добавляйте друзей по 9-значному ID", friendIdPlaceholder: "9-значный ID",
-        addFriendBtn: "Добавить", forgetAllBtn: "🗑️ Забыть всех", removeFriendBtn: "Забыть",
-        onlineText: "Онлайн", offlineText: "Офлайн", inviteBtn: "Пригласить", invitedMsg: "приглашён в игру!",
-        invalidIdMsg: "Введите корректные 9 цифр!", selfIdMsg: "Вы ввели свой ID!", noFriendsMsg: "Пока нет друзей.",
+        onboardTitle: "♟️ Шахматы", onboardSubtitle: "Выберите способ входа",
+        onboardLangLabel: "Язык приложения:", guestTabBtn: "Гость", emailTabBtn: "Email",
+        nicknameLabel: "Ваше имя (Ник):", nicknamePlaceholder: "Например: Сухроб",
+        emailFieldLabel: "Email:", passwordFieldLabel: "Пароль:",
+        emailPlaceholder: "email@example.com", passwordPlaceholder: "Пароль",
+        invalidEmailMsg: "Введите корректный email!",
+        createGuestBtn: "Войти как гость", createEmailBtn: "Войти через Email",
+        freeRewardTitle: "Награды", crystalRewardTitle: "Кристалл", leaderboardsTitle: "Рейтинг",
+        leaderboardsSub: "Уровни", lbHeaderTitle: "Рейтинг",
+        lbNoticeDefault: "Игроки отсортированы по уровню (Level 1 — 100).", youTag: "Вы",
+        readyLabel: "Готово", claimedLabel: "Получено", freeLabel: "БЕСПЛАТНО",
+        friendsModeTitle: "Друзья (Friends)", friendsModeSub: "🤝 +2 💎 и +100 🪙 за игру",
+        classicModeTitle: "Классика", classicModeSub: "👥 Игра на двоих",
+        quickModeTitle: "Быстрые шахматы", quickModeSub: "⚡ Блиц 3:00",
+        botDiffLabel: "Уровень бота (AI):", optBotEasy: "🟢 Лёгкий бот",
+        optBotMedium: "🟡 Средний бот", optBotHard: "🔴 Сложный бот (Minimax)",
+        botModeTitle: "Против компьютера", botModeSub: "💎 -1 | Победа +2💎 +100🪙",
+        needCrystalForBotMsg: "⚠️ Для игры против бота нужен минимум 1 кристалл (💎)!",
+        botWinRewardMsg: "🏆 Бот побеждён! Возвращено +2 💎 и +100 🪙!",
+        botDrawRewardMsg: "🤝 Ничья! Возвращено +1 💎 и +50 🪙!",
+        botLoseNoRewardMsg: "😞 Поражение. Входной 1 💎 не возвращён.",
+        friendMatchRewardMsg: "🤝 Игра с другом завершена! Начислено +2 💎 и +100 🪙!",
+        newsModeTitle: "Новости и Реклама", newsModeSub: "📢 Бонус +10 💎",
+        newsHeaderTitle: "Новости и Реклама",
+        filterNewsAllBtn: "Все", filterNewsOnlyBtn: "Новости", filterAdsOnlyBtn: "Реклама",
+        newsNoticeDefault: "Подпишитесь на нашу Telegram-группу и получите +10 💎 кристаллов!",
+        tgBonusClaimedMsg: "🎉 Поздравляем! За подписку на Telegram-группу начислено +10 💎 кристаллов!",
+        tgBonusAlreadyMsg: "✅ Вы уже получили бонус (+10 💎) за подписку на Telegram.",
+        levelUpCoinsMsg: "⬆️ Поздравляем! Вы достигли {level} уровня и получили +{coins} 🪙 монет!",
+        navHome: "Главная", navNews: "Новости", navEquip: "Снаряжение",
+        profileHeaderTitle: "Профиль", profileNoticeDefault: "Аватары шахматных фигур бесплатны.",
+        avatarSelectedMsg: "✅ Аватар «{name}» выбран!",
+        frameSelectedMsg: "✅ Рамка «{name}» выбрана!",
+        statGamesPlayedLabel: "Сыграно игр:",
+        statCurrentLevelLabel: "Текущий уровень:",
+        statAvatarLabel: "Выбранный аватар:",
+        statFrameLabel: "Выбранная рамка:",
+        nextLevelProgressLabel: "{cur} / {need} игр (след. уровень)",
+        maxLevelReachedLabel: "Максимальный уровень (100)!",
+        nickPromptText: "Введите новый ник:",
+        equipHeaderTitle: "Снаряжение", tabPiecesBtn: "♘ Фигуры", tabBoardsBtn: "▦ Доски",
+        equipNoticeDefault: "Доски стоят 600 🪙, новые наборы фигур — 20 💎 кристаллов!",
+        usingLabel: "ВЫБРАНО", useLabel: "Выбрать",
+        pieceSelectedMsg: "✅ Фигуры «{name}» выбраны!",
+        pieceBoughtMsg: "🎉 Фигуры «{name}» куплены и выбраны!",
+        boardSelectedMsg: "✅ Доска «{name}» выбрана!",
+        boardBoughtMsg: "🎉 Доска «{name}» куплена и выбрана!",
+        needGemsMsg: "⚠️ Для «{name}» нужно {gems} 💎!",
+        needCoinsMsg: "⚠️ Для «{name}» нужно {coins} 🪙!",
+        freeRewardClaimedMsg: "🎁 Получено +50 монет (🪙)! Следующая награда через 24 часа.",
+        freeRewardWaitMsg: "⏳ Награда доступна раз в 24 часа. Осталось: {time}",
+        crystalRewardClaimedMsg: "💎 Получено +5 кристаллов! Следующий кристалл через 7 дней.",
+        crystalRewardWaitMsg: "⏳ Кристалл доступен раз в 7 дней. Осталось: {time}",
+        chest3hClaimedMsg: "🪙 Получено +10 монет! Таймер на 3 часа запущен.",
+        chest3hWaitMsg: "⏳ 3-часовые монеты ещё не готовы. Осталось: {time}",
+        chest7dClaimedMsg: "💎 Получено +5 кристаллов! Недельный таймер запущен.",
+        chest7dWaitMsg: "⏳ Недельный кристалл ещё не готов. Осталось: {time}",
+        quest10ClaimedMsg: "🎉 Задание на 10 игр выполнено! +100 монет (🪙) начислено.",
+        quest10WaitMsg: "🎯 Сыграйте ещё {count} игр, чтобы получить +100 монет.",
+        quest50ClaimedMsg: "🏆 Задание на 50 игр выполнено! +10 кристаллов (💎) начислено.",
+        quest50WaitMsg: "🏆 Сыграйте ещё {count} игр, чтобы получить +10 кристаллов.",
+        questAlreadyClaimedMsg: "✅ Награда за это задание уже получена.",
         backBtn: "Назад", exitBtn: "❌ Выход из приложения", exitConfirm: "Выйти из приложения?", exitClosedMsg: "Приложение закрыто.",
         timeLabel: "Контроль времени:", optBlitz: "⚡ Блиц — 3 мин", optRapid10: "⏱️ Рапид — 10 мин",
         optRapid15: "🕰️ Средний — 15 мин", optUnlimited: "♾️ Без времени", optCustom: "✏️ Ввести вручную",
@@ -418,54 +2380,17 @@
 
     function registerUserOnServer() {
       if (socket && account && account.id) {
-        socket.emit("registerUser", { id: account.id, name: account.name });
+        const prog = calculateLevelProgress(equipState.gamesPlayedTotal || 0);
+        socket.emit("registerUser", {
+          id: account.id,
+          name: account.name,
+          level: prog.level,
+          gamesPlayed: equipState.gamesPlayedTotal || 0
+        });
       }
     }
 
-    function loadFriends() { try { const raw = localStorage.getItem("chess_friends_v7"); if (raw !== null) return JSON.parse(raw); } catch {} return []; }
-    let friends = loadFriends();
-    function saveFriends() { try { localStorage.setItem("chess_friends_v7", JSON.stringify(friends)); } catch {} }
     function getCurrentLang() { const val = document.getElementById("langSelect").value; return texts[val] ? val : "uz"; }
-
-    function forgetFriend(friendId) {
-      friends = friends.filter(f => f.id !== friendId); saveFriends();
-      if (socket && account && account.id) socket.emit("removeMutual", { myId: account.id, friendId });
-      playClickSound(); renderFriendsBoard();
-    }
-
-    function forgetAllFriends() {
-      friends = []; saveFriends();
-      if (socket && account && account.id) socket.emit("clearFriendsMutual", { myId: account.id });
-      playClickSound(); renderFriendsBoard();
-    }
-
-    function syncFriendsOnlineStatus() {
-      if (socket && friends.length > 0) socket.emit("checkOnlineStatus", friends.map(f => f.id));
-    }
-
-    function renderFriendsBoard() {
-      const t = texts[getCurrentLang()]; const listEl = document.getElementById("friendsList"); listEl.innerHTML = "";
-      if (!friends.length) { listEl.innerHTML = `<p style="color:#a1a1aa;font-size:13px;padding:8px;margin:0;">${t.noFriendsMsg}</p>`; return; }
-      friends.forEach(friend => {
-        const row = document.createElement("div"); row.className = "friend-item";
-        const dotClass = friend.online ? "online-dot" : "offline-dot";
-        const statusLabel = friend.online ? t.onlineText : t.offlineText;
-        row.innerHTML = `<div><span class="status-dot ${dotClass}"></span><strong>${friend.name}</strong> <span style="font-size:12px;color:#a1a1aa;">(${statusLabel})</span><div class="friend-meta">ID: ${friend.id}</div></div>`;
-        const btnsBox = document.createElement("div"); btnsBox.className = "friend-btns";
-        const inviteBtn = document.createElement("button"); inviteBtn.type = "button"; inviteBtn.className = "btn btn-primary btn-small";
-        inviteBtn.textContent = t.inviteBtn; inviteBtn.disabled = !friend.online;
-        inviteBtn.addEventListener("click", () => {
-          playClickSound();
-          if (socket && account) {
-            socket.emit("sendInvite", { toId: friend.id, fromId: account.id, fromName: account.name, timeSeconds: readSelectedTimeSeconds() });
-          }
-          const banner = document.getElementById("inviteBanner"); banner.style.display = "block"; banner.textContent = `✉️ ${friend.name} ${t.invitedMsg}`;
-        });
-        const forgetBtn = document.createElement("button"); forgetBtn.type = "button"; forgetBtn.className = "btn btn-danger btn-small"; forgetBtn.textContent = t.removeFriendBtn; forgetBtn.addEventListener("click", () => forgetFriend(friend.id));
-        btnsBox.appendChild(inviteBtn); btnsBox.appendChild(forgetBtn); row.appendChild(btnsBox); listEl.appendChild(row);
-      });
-    }
-
     function showScreen(screenId) { document.querySelectorAll(".screen").forEach(sec => sec.classList.remove("active")); document.getElementById(screenId).classList.add("active"); }
 
     let audioCtx = null; let musicEnabled = true; let sfxEnabled = true; let musicTimer = null; let noteIndex = 0;
@@ -698,7 +2623,7 @@
       turn = turn==="white"?"black":"white"; evaluateTurnState(); renderBoard(); triggerBotTurnIfNeeded();
     }
 
-    const pieceValues = {"♙":100,"♟":100,"♘":320,"n":320,"♗":330,"♝":330,"♖":500,"♜":500,"♕":900,"♛":900,"♔":20000,"♚":20000};
+    const pieceValues = {"♙":100,"♟":100,"♘":320,"♞":320,"♗":330,"♝":330,"♖":500,"♜":500,"♕":900,"♛":900,"♔":20000,"♚":20000};
     function evaluateBoardForBlack(stateBoard){
       let score=0; for(let r=0;r<8;r++){ for(let c=0;c<8;c++){ const p=stateBoard[r][c]; if(!p) continue; const val=pieceValues[p]||0; const centerBonus=(3.5-Math.abs(3.5-r)+3.5-Math.abs(3.5-c))*4; if(isBlack(p)) score+=val+centerBonus; else score-=(val+centerBonus); } } return score;
     }
@@ -751,7 +2676,11 @@
           else { iconEl.textContent="🏆"; titleEl.textContent=t.blackWon; titleEl.style.color="#f59e0b"; subEl.textContent=t.blackWon; msgEl.textContent=t.msgPvpBlack; if(playSoundEffect) playWinFanfare(); }
         }
       }
-      if(!resultShownForGame){ resultShownForGame=true; modal.classList.add("visible"); }
+      if(!resultShownForGame){
+        resultShownForGame=true;
+        incrementPlayedGamesCount();
+        modal.classList.add("visible");
+      }
     }
 
     function evaluateTurnState(){
@@ -765,17 +2694,50 @@
       const lang = getCurrentLang(); const t = texts[lang]; document.documentElement.lang=lang; document.title=t.gameTitle;
       document.getElementById("introTitle").textContent=t.introTitle; document.getElementById("introSub").textContent=t.introSub;
       document.getElementById("onboardTitle").textContent=t.onboardTitle; document.getElementById("onboardSubtitle").textContent=t.onboardSubtitle;
-      document.getElementById("onboardLangLabel").textContent=t.onboardLangLabel; document.getElementById("nicknameLabel").textContent=t.nicknameLabel;
-      document.getElementById("nicknameInput").placeholder=t.nicknamePlaceholder; document.getElementById("createAccountBtn").textContent=t.createAccountBtn;
-      document.getElementById("menuTitle").textContent=t.menuTitle; document.getElementById("menuSubtitle").textContent=t.menuSubtitle;
-      document.getElementById("myIdLabel").textContent=t.myIdLabel; document.getElementById("botDiffLabel").textContent=t.botDiffLabel;
+      document.getElementById("onboardLangLabel").textContent=t.onboardLangLabel;
+      document.getElementById("guestTabBtn").textContent=t.guestTabBtn; document.getElementById("emailTabBtn").textContent=t.emailTabBtn;
+      document.getElementById("nicknameLabel").textContent=t.nicknameLabel; document.getElementById("nicknameInput").placeholder=t.nicknamePlaceholder;
+      document.getElementById("emailFieldLabel").textContent=t.emailFieldLabel; document.getElementById("passwordFieldLabel").textContent=t.passwordFieldLabel;
+      document.getElementById("emailInput").placeholder=t.emailPlaceholder; document.getElementById("passwordInput").placeholder=t.passwordPlaceholder;
+      document.getElementById("createGuestAccountBtn").textContent=t.createGuestBtn; document.getElementById("createEmailAccountBtn").textContent=t.createEmailBtn;
+
+      document.getElementById("freeRewardTitle").textContent=t.freeRewardTitle;
+      document.getElementById("crystalRewardTitle").textContent=t.crystalRewardTitle;
+      document.getElementById("leaderboardsTitle").textContent=t.leaderboardsTitle;
+      document.getElementById("leaderboardsSub").textContent=t.leaderboardsSub;
+      document.getElementById("lbHeaderTitle").textContent=t.lbHeaderTitle;
+      document.getElementById("lbNotice").textContent=t.lbNoticeDefault;
+      document.getElementById("friendsModeTitle").textContent=t.friendsModeTitle;
+      document.getElementById("friendsModeSub").textContent=t.friendsModeSub;
+      document.getElementById("quickModeTitle").textContent=t.quickModeTitle;
+      document.getElementById("quickModeSub").textContent=t.quickModeSub;
+      document.getElementById("botModeTitle").textContent=t.botModeTitle;
+      document.getElementById("botModeSub").textContent=t.botModeSub;
+      document.getElementById("newsModeTitle").textContent=t.newsModeTitle;
+      document.getElementById("newsModeSub").textContent=t.newsModeSub;
+      document.getElementById("newsHeaderTitle").textContent=t.newsHeaderTitle;
+      document.getElementById("filterNewsAllBtn").textContent=t.filterNewsAllBtn;
+      document.getElementById("filterNewsOnlyBtn").textContent=t.filterNewsOnlyBtn;
+      document.getElementById("filterAdsOnlyBtn").textContent=t.filterAdsOnlyBtn;
+      document.getElementById("newsNotice").textContent=t.newsNoticeDefault;
+
+      document.querySelectorAll(".nav-home-label").forEach(el => { el.textContent=t.navHome; });
+      document.querySelectorAll(".nav-news-label").forEach(el => { el.textContent=t.navNews; });
+      document.querySelectorAll(".nav-equip-label").forEach(el => { el.textContent=t.navEquip; });
+
+      document.getElementById("profileHeaderTitle").textContent=t.profileHeaderTitle;
+      document.getElementById("statGamesPlayedLabel").textContent=t.statGamesPlayedLabel;
+      document.getElementById("statCurrentLevelLabel").textContent=t.statCurrentLevelLabel;
+      document.getElementById("statAvatarLabel").textContent=t.statAvatarLabel;
+      document.getElementById("statFrameLabel").textContent=t.statFrameLabel;
+
+      document.getElementById("equipHeaderTitle").textContent=t.equipHeaderTitle;
+      document.getElementById("tabPiecesBtn").textContent=t.tabPiecesBtn;
+      document.getElementById("tabBoardsBtn").textContent=t.tabBoardsBtn;
+
+      document.getElementById("botDiffLabel").textContent=t.botDiffLabel;
       const botSelect = document.getElementById("botDifficultySelect"); const currentBotVal=botSelect.value;
       botSelect.innerHTML=`<option value="easy">${t.optBotEasy}</option><option value="medium">${t.optBotMedium}</option><option value="hard">${t.optBotHard}</option>`; botSelect.value=currentBotVal;
-      document.getElementById("startBotBtn").textContent=t.startBotBtn; document.getElementById("startPvpBtn").textContent=t.startPvpBtn;
-      document.getElementById("friendsBtn").textContent=t.friendsBtn; document.getElementById("openSettingsBtn").textContent=t.settingsBtn;
-      document.getElementById("friendsTitle").textContent=t.friendsTitle; document.getElementById("friendsSubtitle").textContent=t.friendsSubtitle;
-      document.getElementById("friendIdInput").placeholder=t.friendIdPlaceholder; document.getElementById("addFriendBtn").textContent=t.addFriendBtn;
-      document.getElementById("forgetAllFriendsBtn").textContent=t.forgetAllBtn; document.getElementById("backFromFriendsBtn").textContent=t.backBtn;
       document.getElementById("settingsTitle").textContent=t.settingsTitle; document.getElementById("settingsSubtitle").textContent=t.settingsSubtitle;
       document.getElementById("timeLabel").textContent=t.timeLabel;
       const timeSelect = document.getElementById("timeSelect"); const currentTimeVal=timeSelect.value;
@@ -785,7 +2747,6 @@
       document.getElementById("exitAppBtn").textContent=t.exitBtn; document.getElementById("backFromSettingsBtn").textContent=t.backBtn;
       document.getElementById("resetBtn").textContent=t.reset; document.getElementById("resetBtn").style.display = isOnlineGame?"none":"inline-block";
       document.getElementById("leaveOnlineBtn").textContent=t.exitMatch; document.getElementById("leaveOnlineBtn").style.display = isOnlineGame?"inline-block":"none";
-      document.getElementById("inviteInGameBtn").textContent=t.inviteBtn; document.getElementById("inviteInGameBtn").style.display = isOnlineGame?"inline-block":"none";
       document.getElementById("modalPlayAgainBtn").textContent=t.playAgain; document.getElementById("modalPlayAgainBtn").style.display = isOnlineGame?"none":"block";
       document.getElementById("modalMenuBtn").textContent=t.home; document.getElementById("homeBtn").textContent=t.home;
       if(isOnlineGame){
@@ -797,7 +2758,7 @@
         document.getElementById("gameTitle").textContent=t.gameTitle; document.getElementById("topPlayerLabel").textContent=vsBot?t.botPlayer:t.blackPlayer; document.getElementById("bottomPlayerLabel").textContent=t.whitePlayer;
       }
       document.getElementById("undoMoveBtn").textContent=t.undoBtnText; document.getElementById("historyTitle").textContent=t.historyTitle;
-      if(account){ document.getElementById("myNameDisplay").textContent=account.name; document.getElementById("myIdDisplay").textContent=account.id; }
+      if(account){ document.getElementById("myNameDisplay").textContent=account.name; document.getElementById("myIdDisplay").textContent=`ID: ${account.id}`; }
       if(gameOver){
         if(endReason==="stalemate") document.getElementById("status").textContent=t.draw;
         else if(endReason==="opponentLeft"||endReason==="opponentForfeit") document.getElementById("status").textContent=t.youWon;
@@ -807,10 +2768,17 @@
       else if(checkedKingPos) document.getElementById("status").textContent = turn==="white"?t.whiteCheck:t.blackCheck;
       else if(isOnlineGame){ document.getElementById("status").textContent = turn===myOnlineColor?"🟢 Sizning navbatingiz":`⏳ ${onlineOpponentName} navbati...`; }
       else document.getElementById("status").textContent = turn==="white"?t.whiteTurn:t.blackTurn;
-      renderFriendsBoard();
+      applyProfileAvatarAndFrame();
+      updateRewardTimersUI();
+      refreshLobbyBanner();
+      if(document.getElementById("newsScreen").classList.contains("active")) renderNewsScreen();
+      if(document.getElementById("equipmentScreen").classList.contains("active")) renderEquipmentGrid();
+      if(document.getElementById("profileScreen").classList.contains("active")) renderProfileContent();
+      if(document.getElementById("leaderboardScreen").classList.contains("active")) renderLeaderboardScreen();
     }
 
     function renderBoard(){
+      applyVisualEquipmentToBoard();
       const boardEl = document.getElementById("board"); boardEl.innerHTML=""; const isFlipped = isOnlineGame && myOnlineColor==="black";
       for(let visualR=0;visualR<8;visualR++){
         for(let visualC=0;visualC<8;visualC++){
@@ -821,7 +2789,12 @@
           const move = validMoves.find(m=>m.r===r && m.c===c); if(move) cell.classList.add(move.capture?"valid-capture":"valid-move");
           if(visualC===0){ const rankSpan=document.createElement("span"); rankSpan.className="rank-tag"; rankSpan.textContent=String(8-r); cell.appendChild(rankSpan); }
           if(visualR===7){ const fileSpan=document.createElement("span"); fileSpan.className="file-tag"; fileSpan.textContent=files[c]; cell.appendChild(fileSpan); }
-          if(board[r][c]){ const pieceSpan=document.createElement("span"); pieceSpan.textContent=board[r][c]; cell.appendChild(pieceSpan); }
+          if(board[r][c]){
+            const pieceSpan=document.createElement("span");
+            pieceSpan.className = "piece-glyph " + (isWhite(board[r][c]) ? "white-glyph white-piece-solid" : "black-glyph");
+            pieceSpan.textContent=board[r][c];
+            cell.appendChild(pieceSpan);
+          }
           cell.addEventListener("click", ()=>onCellClick(r,c)); boardEl.appendChild(cell);
         }
       }
@@ -857,26 +2830,21 @@
     }
 
     if(socket){
-      socket.on("connect", ()=>{ registerUserOnServer(); syncFriendsOnlineStatus(); });
-      socket.on("friendsSynced", (serverFriends)=>{
-        if(!Array.isArray(serverFriends)) return; const map = new Map(); friends.forEach(f=>map.set(f.id, {...f}));
-        serverFriends.forEach(sf=>{ const prev=map.get(sf.id); map.set(sf.id, {id:sf.id, name:sf.name||(prev&&prev.name)||`Player_${sf.id.slice(-4)}`, online:Boolean(sf.online)}); });
-        friends=Array.from(map.values()); saveFriends(); renderBoard();
+      socket.on("connect", ()=>{ registerUserOnServer(); socket.emit("requestLeaderboard"); });
+      socket.on("leaderboardData", (list)=>{
+        if(Array.isArray(list)){
+          serverLeaderboardPlayers = list;
+          if(document.getElementById("leaderboardScreen").classList.contains("active")) renderLeaderboardScreen();
+        }
       });
-      socket.on("onlineList", (onlineIds)=>{
-        let changed=false; friends.forEach(f=>{ const isNowOnline=onlineIds.includes(f.id); if(f.online!==isNowOnline){ f.online=isNowOnline; changed=true; } });
-        if(changed){ saveFriends(); renderBoard(); }
-      });
-      socket.on("onlineStatuses", (statuses)=>{ friends.forEach(f=>{ if(typeof statuses[f.id]==="boolean") f.online=statuses[f.id]; }); saveFriends(); renderBoard(); });
       socket.on("receiveInvite", (data)=>{
-        pendingInviteData=data; if(data.fromId && !friends.some(f=>f.id===data.fromId)){ friends.push({id:data.fromId, name:data.fromName||`Player_${data.fromId.slice(-4)}`, online:true}); saveFriends(); renderBoard(); }
+        pendingInviteData=data;
         playCheckSound(); document.getElementById("inviteModalMsg").textContent=`${data.fromName} (ID: ${data.fromId}) sizni shaxmat o'ynashga taklif qildi!`; document.getElementById("incomingInviteModal").classList.add("visible");
       });
-      socket.on("inviteError", ()=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent="⚠️ Foydalanuvchi hozir oflayn!"; });
-      socket.on("inviteDeclined", ({declinerName})=>{ const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent=`${declinerName || "Do'st"} taklifni rad etdi.`; });
       socket.on("onlineGameStart", ({roomId, color, opponentName, timeSeconds})=>{
-        vsBot=false; isOnlineGame=true; onlineRoomId=roomId; myOnlineColor=color; onlineOpponentName=opponentName;
-        document.getElementById("incomingInviteModal").classList.remove("visible"); document.getElementById("inviteBanner").style.display="none";
+        vsBot=false; isOnlineGame=true; isFriendOnlineGame=true; botCrystalEntryPaid=false;
+        onlineRoomId=roomId; myOnlineColor=color; onlineOpponentName=opponentName;
+        document.getElementById("incomingInviteModal").classList.remove("visible"); clearBannerNotice();
         if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(typeof timeSeconds==="number"?timeSeconds:600);
       });
       socket.on("opponentMove", ({fromR, fromC, toR, toC, promoPiece})=>{
@@ -907,28 +2875,145 @@
       if(socket && pendingInviteData && account){ socket.emit("declineInvite", {fromId:pendingInviteData.fromId, declinerName:account.name}); pendingInviteData=null; }
     });
 
-    document.getElementById("myIdDisplay").addEventListener("click", ()=>{
-      if(account && account.id && navigator.clipboard){ navigator.clipboard.writeText(account.id); playClickSound(); const banner=document.getElementById("inviteBanner"); banner.style.display="block"; banner.textContent=`📋 ID nusxalandi: ${account.id}`; setTimeout(()=>{banner.style.display="none";},2500); }
+    document.getElementById("myIdDisplay").addEventListener("click", (e)=>{
+      e.stopPropagation();
+      if(account && account.id){
+        if(navigator.clipboard) navigator.clipboard.writeText(account.id).catch(()=>{});
+        showLobbyNotice("copied", account.id);
+      }
+    });
+
+    document.getElementById("toggleFriendsBtn").addEventListener("click", ()=>{
+      playClickSound();
+      const panel = document.getElementById("friendsPanel");
+      panel.style.display = panel.style.display === "none" ? "flex" : "none";
+    });
+
+    document.getElementById("sendFriendInviteBtn").addEventListener("click", ()=>{
+      const targetId = document.getElementById("friendIdInput").value.trim();
+      if(!/^\d{9}$/.test(targetId)){
+        showLobbyNotice("custom", "⚠️ 9 xonali to'g'ri ID kiriting!");
+        return;
+      }
+      if(!socket || !account){
+        showLobbyNotice("custom", "⚠️ Serverga ulanish mavjud emas.");
+        return;
+      }
+      socket.emit("sendInvite", {
+        fromId: account.id,
+        fromName: account.name,
+        toId: targetId,
+        timeSeconds: readSelectedTimeSeconds()
+      });
+      showLobbyNotice("custom", `📨 ID: ${targetId} ga taklif yuborildi!`);
+    });
+
+    document.getElementById("openProfileTrigger").addEventListener("click", () => openProfileScreen("info"));
+    document.getElementById("profileBackBtn").addEventListener("click", () => { playClickSound(); showScreen("menuScreen"); });
+    document.getElementById("lbBackBtn").addEventListener("click", () => { playClickSound(); showScreen("menuScreen"); });
+    document.getElementById("newsBackBtn").addEventListener("click", () => { playClickSound(); showScreen("menuScreen"); });
+    document.getElementById("tabProfileInfoBtn").addEventListener("click", () => { currentProfileTab = "info"; renderProfileContent(); setProfileNotice(texts[getCurrentLang()].profileNoticeDefault); playClickSound(); });
+    document.getElementById("tabProfileAvatarsBtn").addEventListener("click", () => { currentProfileTab = "avatars"; renderProfileContent(); setProfileNotice(texts[getCurrentLang()].profileNoticeDefault); playClickSound(); });
+    document.getElementById("tabProfileFramesBtn").addEventListener("click", () => { currentProfileTab = "frames"; renderProfileContent(); setProfileNotice(texts[getCurrentLang()].profileNoticeDefault); playClickSound(); });
+    document.getElementById("editNicknameBtn").addEventListener("click", () => {
+      if (!account) return;
+      const t = texts[getCurrentLang()];
+      const nextName = prompt(t.nickPromptText, account.name);
+      if (nextName && nextName.trim()) {
+        account.name = nextName.trim().slice(0, 20);
+        saveAccount(account);
+        updateTexts();
+        renderProfileContent();
+        playClickSound();
+      }
     });
 
     document.getElementById("onboardLangSelect").addEventListener("change", (e)=>{ document.getElementById("langSelect").value=e.target.value; if(account){ account.lang=e.target.value; saveAccount(account); } playClickSound(); updateTexts(); });
-    document.getElementById("createAccountBtn").addEventListener("click", ()=>{ const nickInput=document.getElementById("nicknameInput"); const chosenLang=document.getElementById("onboardLangSelect").value; account={id:account&&account.id?account.id:generate9DigitId(), name:nickInput.value.trim()||"O'yinchi", lang:chosenLang}; saveAccount(account); document.getElementById("langSelect").value=chosenLang; playClickSound(); if(musicEnabled) startBackgroundMusic(); updateTexts(); showScreen("menuScreen"); });
-    document.getElementById("startBotBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=true; botDifficulty=document.getElementById("botDifficultySelect").value; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
-    document.getElementById("startPvpBtn").addEventListener("click", ()=>{ isOnlineGame=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
-    document.getElementById("botDifficultySelect").addEventListener("change", (e)=>{ botDifficulty=e.target.value; playClickSound(); });
-    document.getElementById("friendsBtn").addEventListener("click", ()=>{ playClickSound(); document.getElementById("friendFeedback").textContent=""; syncFriendsOnlineStatus(); renderFriendsBoard(); showScreen("friendsScreen"); });
-    document.getElementById("addFriendBtn").addEventListener("click", ()=>{
-      const t=texts[getCurrentLang()]; const rawId = document.getElementById("friendIdInput").value.replace(/\D/g,""); const feedbackEl=document.getElementById("friendFeedback");
-      if(!/^\d{9}$/.test(rawId)){ feedbackEl.style.color="#ef4444"; feedbackEl.textContent=t.invalidIdMsg; return; }
-      if(account && rawId===account.id){ feedbackEl.style.color="#ef4444"; feedbackEl.textContent=t.selfIdMsg; return; }
-      if(!friends.some(f=>f.id===rawId)){ friends.push({id:rawId, name:`Player_${rawId.slice(-4)}`, online:false}); saveFriends(); }
-      if(socket && account && account.id) socket.emit("addFriendMutual", {myId:account.id, friendId:rawId});
-      document.getElementById("friendIdInput").value=""; feedbackEl.style.color="#22c55e"; feedbackEl.textContent=`ID: ${rawId}`; syncFriendsOnlineStatus(); renderFriendsBoard();
+
+    document.getElementById("createGuestAccountBtn").addEventListener("click", ()=>{
+      const nickInput=document.getElementById("nicknameInput");
+      const chosenLang=document.getElementById("onboardLangSelect").value;
+      const isNewAccount = !(account && account.id);
+      account={id:account&&account.id?account.id:generate9DigitId(), name:nickInput.value.trim()||"O'yinchi", lang:chosenLang, type: "guest"};
+      if(isNewAccount){ equipState = getDefaultEquipmentState(); saveEquipmentState(); applyVisualEquipmentToBoard(); updateRewardTimersUI(); }
+      saveAccount(account); document.getElementById("langSelect").value=chosenLang;
+      playClickSound(); if(musicEnabled) startBackgroundMusic(); updateTexts(); showScreen("menuScreen");
     });
-    document.getElementById("forgetAllFriendsBtn").addEventListener("click", forgetAllFriends); document.getElementById("undoMoveBtn").addEventListener("click", undoMove);
-    document.getElementById("inviteInGameBtn").addEventListener("click", ()=>{ playClickSound(); syncFriendsOnlineStatus(); renderFriendsBoard(); showScreen("friendsScreen"); });
-    document.getElementById("backFromFriendsBtn").addEventListener("click", ()=>{ playClickSound(); showScreen(isOnlineGame ? "gameScreen" : "menuScreen"); });
-    document.getElementById("openSettingsBtn").addEventListener("click", ()=>{ playClickSound(); readSelectedTimeSeconds(); showScreen("settingsScreen"); });
+
+    document.getElementById("createEmailAccountBtn").addEventListener("click", ()=>{
+      const t=texts[document.getElementById("onboardLangSelect").value] || texts.uz;
+      const emailInput=document.getElementById("emailInput").value.trim();
+      const chosenLang=document.getElementById("onboardLangSelect").value;
+      const errEl=document.getElementById("authErrorMsg");
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput)){ errEl.textContent=t.invalidEmailMsg; return; }
+      errEl.textContent="";
+      const isNewAccount = !(account && account.id);
+      account={id:account&&account.id?account.id:generate9DigitId(), name:emailInput.split("@")[0], lang:chosenLang, email:emailInput, type: "email"};
+      if(isNewAccount){ equipState = getDefaultEquipmentState(); saveEquipmentState(); applyVisualEquipmentToBoard(); updateRewardTimersUI(); }
+      saveAccount(account); document.getElementById("langSelect").value=chosenLang;
+      playClickSound(); if(musicEnabled) startBackgroundMusic(); updateTexts(); showScreen("menuScreen");
+    });
+
+    document.getElementById("startBotBtn").addEventListener("click", startBotGameFlow);
+    document.getElementById("startPvpBtn").addEventListener("click", ()=>{ isOnlineGame=false; isFriendOnlineGame=false; botCrystalEntryPaid=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(); });
+    document.getElementById("startQuickBtn").addEventListener("click", ()=>{ isOnlineGame=false; isFriendOnlineGame=false; botCrystalEntryPaid=false; vsBot=false; playClickSound(); if(musicEnabled) startBackgroundMusic(); showScreen("gameScreen"); resetGame(180); });
+    document.getElementById("openNewsBtn").addEventListener("click", ()=>openNewsScreen("all"));
+    document.getElementById("botDifficultySelect").addEventListener("change", (e)=>{ botDifficulty=e.target.value; playClickSound(); });
+
+    document.getElementById("filterNewsAllBtn").addEventListener("click", ()=>openNewsScreen("all"));
+    document.getElementById("filterNewsOnlyBtn").addEventListener("click", ()=>openNewsScreen("news"));
+    document.getElementById("filterAdsOnlyBtn").addEventListener("click", ()=>openNewsScreen("ad"));
+
+    document.querySelectorAll(".nav-home-trigger").forEach(btn => btn.addEventListener("click", () => { playClickSound(); showScreen("menuScreen"); }));
+    document.querySelectorAll(".nav-news-trigger").forEach(btn => btn.addEventListener("click", () => openNewsScreen("all")));
+    document.querySelectorAll(".nav-equip-trigger").forEach(btn => btn.addEventListener("click", () => openEquipmentScreen("pieces")));
+
+    document.getElementById("equipBackBtn").addEventListener("click", () => { playClickSound(); showScreen("menuScreen"); });
+    document.getElementById("tabPiecesBtn").addEventListener("click", () => { currentEquipTab = "pieces"; document.getElementById("tabPiecesBtn").classList.add("active"); document.getElementById("tabBoardsBtn").classList.remove("active"); renderEquipmentGrid(); setEquipNotice(texts[getCurrentLang()].equipNoticeDefault); playClickSound(); });
+    document.getElementById("tabBoardsBtn").addEventListener("click", () => { currentEquipTab = "boards"; document.getElementById("tabBoardsBtn").classList.add("active"); document.getElementById("tabPiecesBtn").classList.remove("active"); renderEquipmentGrid(); setEquipNotice(texts[getCurrentLang()].equipNoticeDefault); playClickSound(); });
+
+    document.getElementById("freeRewardsCard").addEventListener("click", () => {
+      const now = Date.now();
+      const remaining = (equipState.lastFreeRewardAt || 0) + FREE_REWARD_COOLDOWN_MS - now;
+      if (remaining > 0) {
+        showLobbyNotice("freeWait", remaining);
+        return;
+      }
+      equipState.coins += 50;
+      equipState.lastFreeRewardAt = now;
+      saveEquipmentState();
+      applyVisualEquipmentToBoard();
+      updateRewardTimersUI();
+      playWinFanfare();
+      showLobbyNotice("freeClaimed");
+    });
+
+    document.getElementById("crystalBoxCard").addEventListener("click", () => {
+      const now = Date.now();
+      const remaining = (equipState.lastCrystalRewardAt || 0) + CRYSTAL_REWARD_COOLDOWN_MS - now;
+      if (remaining > 0) {
+        showLobbyNotice("crystalWait", remaining);
+        return;
+      }
+      equipState.gems += 5;
+      equipState.lastCrystalRewardAt = now;
+      saveEquipmentState();
+      applyVisualEquipmentToBoard();
+      updateRewardTimersUI();
+      playWinFanfare();
+      showLobbyNotice("crystalClaimed");
+    });
+
+    document.getElementById("leaderboardsCard").addEventListener("click", () => openLeaderboardScreen());
+    document.querySelectorAll(".chest-slot").forEach(slot => {
+      slot.addEventListener("click", () => {
+        const chestNum = parseInt(slot.getAttribute("data-chest"), 10);
+        handleChestSlotClick(chestNum);
+      });
+    });
+
+    document.getElementById("undoMoveBtn").addEventListener("click", undoMove);
+    document.querySelectorAll(".open-settings-trigger").forEach(btn => btn.addEventListener("click", ()=>{ playClickSound(); readSelectedTimeSeconds(); showScreen("settingsScreen"); }));
     document.getElementById("backFromSettingsBtn").addEventListener("click", ()=>{ playClickSound(); initialSeconds=readSelectedTimeSeconds(); whiteSeconds=initialSeconds; blackSeconds=initialSeconds; updateClockUI(); showScreen("menuScreen"); });
     document.getElementById("exitAppBtn").addEventListener("click", ()=>{ const t=texts[getCurrentLang()]; playClickSound(); if(confirm(t.exitConfirm)){ stopClock(); stopBackgroundMusic(); window.close(); document.body.innerHTML=`<div style="text-align:center;color:#a1a1aa;font-size:18px;padding:40px;">${t.exitClosedMsg}</div>`; } });
 
@@ -947,14 +3032,20 @@
         gameOver=true; endReason="opponentForfeit"; stopClock();
         if(socket && onlineRoomId) socket.emit("leaveOnlineGame", {roomId:onlineRoomId});
       }
-      isOnlineGame=false; onlineRoomId=null; pendingPromotion=null; document.getElementById("promotionModal").classList.remove("visible");
+      isOnlineGame=false; isFriendOnlineGame=false; botCrystalEntryPaid=false; onlineRoomId=null; pendingPromotion=null; document.getElementById("promotionModal").classList.remove("visible");
       botThinking=false; playClickSound(); stopClock(); document.getElementById("resultModal").classList.remove("visible"); showScreen("menuScreen"); updateTexts();
     }
     document.getElementById("leaveOnlineBtn").addEventListener("click", quitOnlineMatch);
     document.getElementById("homeBtn").addEventListener("click", goToMenu);
     document.getElementById("modalMenuBtn").addEventListener("click", goToMenu);
-    document.getElementById("resetBtn").addEventListener("click", ()=>resetGame());
-    document.getElementById("modalPlayAgainBtn").addEventListener("click", ()=>resetGame());
+    document.getElementById("resetBtn").addEventListener("click", ()=>{
+      if(vsBot){ startBotGameFlow(); }
+      else { resetGame(); }
+    });
+    document.getElementById("modalPlayAgainBtn").addEventListener("click", ()=>{
+      if(vsBot){ startBotGameFlow(); }
+      else { resetGame(); }
+    });
     document.getElementById("langSelect").addEventListener("change", (e)=>{ if(account){ account.lang=e.target.value; saveAccount(account); } playClickSound(); updateTexts(); });
 
     function syncCustomTimePreview(){ initialSeconds=readSelectedTimeSeconds(); whiteSeconds=initialSeconds; blackSeconds=initialSeconds; updateClockUI(); }
@@ -964,10 +3055,13 @@
     document.getElementById("musicToggle").addEventListener("change", (e)=>{ musicEnabled=e.target.checked; playClickSound(); if(musicEnabled) startBackgroundMusic(); else stopBackgroundMusic(); });
     document.getElementById("sfxToggle").addEventListener("change", (e)=>{ sfxEnabled=e.target.checked; if(sfxEnabled) playClickSound(); });
 
-    if(account && account.id){ document.getElementById("langSelect").value=account.lang||"uz"; document.getElementById("onboardLangSelect").value=account.lang||"uz"; registerUserOnServer(); updateTexts(); showScreen("menuScreen"); } else { updateTexts(); showScreen("onboardingScreen"); }
-
+    setInterval(updateRewardTimersUI, 1000);
     setTimeout(() => { dismissIntro(); }, 1800);
     window.addEventListener("load", () => { setTimeout(() => { dismissIntro(); }, 1200); });
+
+    applyVisualEquipmentToBoard();
+    updateRewardTimersUI();
+    if(account && account.id){ document.getElementById("langSelect").value=account.lang||"uz"; document.getElementById("onboardLangSelect").value=account.lang||"uz"; registerUserOnServer(); updateTexts(); showScreen("menuScreen"); } else { updateTexts(); showScreen("onboardingScreen"); }
   </script>
 </body>
 </html>

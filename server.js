@@ -5,7 +5,10 @@ const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+    pingTimeout: 10000,
+    pingInterval: 5000
+});
 
 app.use(express.static(__dirname));
 
@@ -64,8 +67,9 @@ function clearAllFriendships(userId) {
 }
 
 function broadcastOnlineStatuses() {
+    const allOnlineIds = Array.from(onlineUsers.keys());
     for (const [uid, info] of onlineUsers.entries()) {
-        io.to(info.socketId).emit('onlineList', Array.from(onlineUsers.keys()));
+        io.to(info.socketId).emit('onlineList', allOnlineIds);
         io.to(info.socketId).emit('friendsSynced', getFriendsPayloadFor(uid));
     }
 }
@@ -78,9 +82,15 @@ io.on('connection', (socket) => {
         socket.userId = cleanId;
         socket.userName = cleanName;
         knownUsers.set(cleanId, { id: cleanId, name: cleanName });
-        onlineUsers.set(cleanId, { socketId: socket.id, name: cleanName });
+        onlineUsers.set(cleanId, { socketId: socket.id, name: cleanName, lastSeen: Date.now() });
         socket.emit('friendsSynced', getFriendsPayloadFor(cleanId));
         broadcastOnlineStatuses();
+    });
+
+    socket.on('heartbeat', () => {
+        if (socket.userId && onlineUsers.has(socket.userId)) {
+            onlineUsers.get(socket.userId).lastSeen = Date.now();
+        }
     });
 
     socket.on('addFriendMutual', ({ myId, friendId }) => {
@@ -114,62 +124,4 @@ io.on('connection', (socket) => {
             return;
         }
         addMutualFriendship(cleanFromId, cleanToId);
-        const roomId = `room_${cleanFromId}_${cleanToId}_${Date.now()}`;
-        activeRooms.set(roomId, { whiteUserId: cleanFromId, blackUserId: cleanToId });
-        io.to(target.socketId).emit('receiveInvite', {
-            roomId, fromId: cleanFromId, fromName: fromName || "O'yinchi", timeSeconds
-        });
-    });
-
-    socket.on('acceptInvite', ({ roomId, fromId, accepterId, accepterName, timeSeconds }) => {
-        const cleanFromId = String(fromId).trim();
-        const cleanAccepterId = String(accepterId).trim();
-        const inviter = onlineUsers.get(cleanFromId);
-        if (!inviter) {
-            socket.emit('inviteError', { reason: 'inviter_offline' });
-            return;
-        }
-        addMutualFriendship(cleanFromId, cleanAccepterId);
-        socket.join(roomId);
-        const inviterSocket = io.sockets.sockets.get(inviter.socketId);
-        if (inviterSocket) inviterSocket.join(roomId);
-
-        activeRooms.set(roomId, { whiteUserId: cleanFromId, blackUserId: cleanAccepterId });
-
-        io.to(inviter.socketId).emit('onlineGameStart', { roomId, color: 'white', opponentName: accepterName, timeSeconds });
-        socket.emit('onlineGameStart', { roomId, color: 'black', opponentName: inviter.name || "O'yinchi", timeSeconds });
-    });
-
-    socket.on('declineInvite', ({ fromId, declinerName }) => {
-        const inviter = onlineUsers.get(String(fromId).trim());
-        if (inviter) io.to(inviter.socketId).emit('inviteDeclined', { declinerName });
-    });
-
-    socket.on('makeMove', ({ roomId, fromR, fromC, toR, toC, promoPiece }) => {
-        if (!roomId) return;
-        socket.to(roomId).emit('opponentMove', { fromR, fromC, toR, toC, promoPiece });
-    });
-
-    socket.on('leaveOnlineGame', ({ roomId }) => {
-        if (!roomId) return;
-        socket.to(roomId).emit('opponentLeft');
-        socket.leave(roomId);
-        activeRooms.delete(roomId);
-    });
-
-    socket.on('disconnect', () => {
-        if (socket.userId) {
-            for (const [roomId, room] of activeRooms.entries()) {
-                if (room.whiteUserId === socket.userId || room.blackUserId === socket.userId) {
-                    socket.to(roomId).emit('opponentLeft');
-                    activeRooms.delete(roomId);
-                }
-            }
-            onlineUsers.delete(socket.userId);
-            broadcastOnlineStatuses();
-        }
-    });
-});
-
-const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Server ${PORT} portida ishga tushdi`));
+        const roomId = `room_${cleanFromId}_${cleanToId}_${Date.now()}`; activeRooms.set(roomId, { whiteUserId: cleanFromId, blackUserId: cleanToId }); io.to(target.socketId).emit('receiveInvite', { roomId, fromId: cleanFromId, fromName: fromName \vert{}\vert{} "O'yinchi", timeSeconds }); });  socket.on('acceptInvite', ({ roomId, fromId, accepterId, accepterName, timeSeconds }) => { const cleanFromId = String(fromId).trim(); const cleanAccepterId = String(accepterId).trim(); const inviter = onlineUsers.get(cleanFromId); if (!inviter) { socket.emit('inviteError', { reason: 'inviter_offline' }); return; } addMutualFriendship(cleanFromId, cleanAccepterId); socket.join(roomId); const inviterSocket = io.sockets.sockets.get(inviter.socketId); if (inviterSocket) inviterSocket.join(roomId);  activeRooms.set(roomId, { whiteUserId: cleanFromId, blackUserId: cleanAccepterId });  io.to(inviter.socketId).emit('onlineGameStart', { roomId, color: 'white', opponentName: accepterName, timeSeconds }); socket.emit('onlineGameStart', { roomId, color: 'black', opponentName: inviter.name \vert{}\vert{} "O'yinchi", timeSeconds }); });  socket.on('declineInvite', ({ fromId, declinerName }) => { const inviter = onlineUsers.get(String(fromId).trim()); if (inviter) io.to(inviter.socketId).emit('inviteDeclined', { declinerName }); });  socket.on('makeMove', ({ roomId, fromR, fromC, toR, toC, promoPiece }) => { if (!roomId) return; socket.to(roomId).emit('opponentMove', { fromR, fromC, toR, toC, promoPiece }); });  socket.on('leaveOnlineGame', ({ roomId }) => { if (!roomId) return; socket.to(roomId).emit('opponentLeft'); socket.leave(roomId); activeRooms.delete(roomId); });  socket.on('disconnect', () => { if (socket.userId) { for (const [roomId, room] of activeRooms.entries()) { if (room.whiteUserId === socket.userId \vert{}\vert{} room.blackUserId === socket.userId) { socket.to(roomId).emit('opponentLeft'); activeRooms.delete(roomId); } } onlineUsers.delete(socket.userId); broadcastOnlineStatuses(); } }); });  setInterval(() => { const now = Date.now(); let changed = false; for (const [uid, info] of onlineUsers.entries()) { if (now - info.lastSeen > 15000) { onlineUsers.delete(uid); changed = true; } } if (changed) broadcastOnlineStatuses(); }, 10000);  const PORT = process.env.PORT \vert{}\vert{} 3000; server.listen(PORT, () => console.log(`Server ${PORT} portida ishga tushdi`));
