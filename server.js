@@ -5,6 +5,7 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
+
 const io = new Server(server, {
   cors: {
     origin: "*",
@@ -14,13 +15,15 @@ const io = new Server(server, {
 
 const PORT = process.env.PORT || 3000;
 
+// Statik fayllar (rasmlar, CSS, JS, chess.html)
 app.use(express.static(path.join(__dirname)));
 
+// Asosiy sahifa
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "chess.html"));
 });
 
-// 9 xonali ID -> socket/player ma'lumoti
+// 9 xonali ID -> o'yinchi ma'lumoti
 const playersById = new Map();
 // socket.id -> 9 xonali ID
 const playerIdBySocket = new Map();
@@ -29,15 +32,17 @@ const activeRooms = new Map();
 
 function getLeaderboardList() {
   const uniqueById = new Map();
-  for (const [, p] of playersById.entries()) {
-    if (!p || !p.id) continue;
-    uniqueById.set(p.id, {
-      id: p.id,
-      name: p.name || `Player_${String(p.id).slice(-4)}`,
-      level: typeof p.level === "number" ? p.level : 1,
-      gamesPlayed: typeof p.gamesPlayed === "number" ? p.gamesPlayed : 0
+
+  for (const [, player] of playersById.entries()) {
+    if (!player || !player.id) continue;
+    uniqueById.set(player.id, {
+      id: player.id,
+      name: player.name || `Player_${String(player.id).slice(-4)}`,
+      level: typeof player.level === "number" ? player.level : 1,
+      gamesPlayed: typeof player.gamesPlayed === "number" ? player.gamesPlayed : 0
     });
   }
+
   return Array.from(uniqueById.values()).sort((a, b) => {
     if (b.level !== a.level) return b.level - a.level;
     return b.gamesPlayed - a.gamesPlayed;
@@ -74,7 +79,10 @@ io.on("connection", (socket) => {
   });
 
   socket.on("sendInvite", ({ fromId, fromName, toId, timeSeconds } = {}) => {
-    const target = playersById.get(String(toId || "").trim());
+    const cleanToId = String(toId || "").trim();
+    if (!/^\d{9}$/.test(cleanToId)) return;
+
+    const target = playersById.get(cleanToId);
     if (!target || !target.socketId) return;
 
     const cleanFromId = String(fromId || playerIdBySocket.get(socket.id) || "").trim();
@@ -91,25 +99,29 @@ io.on("connection", (socket) => {
   });
 
   socket.on("acceptInvite", ({ roomId, fromId, accepterId, accepterName, timeSeconds } = {}) => {
-    const inviter = playersById.get(String(fromId || "").trim());
+    const cleanFromId = String(fromId || "").trim();
+    const inviter = playersById.get(cleanFromId);
+
     const cleanAccepterId = String(accepterId || playerIdBySocket.get(socket.id) || "").trim();
     const cleanAccepterName = String(accepterName || "O'yinchi").trim().slice(0, 20) || "O'yinchi";
     const safeTime = typeof timeSeconds === "number" && timeSeconds >= 0 ? timeSeconds : 600;
-    const finalRoomId = roomId || `room_${fromId}_${cleanAccepterId}_${Date.now()}`;
+    const finalRoomId = roomId || `room_${cleanFromId}_${cleanAccepterId}_${Date.now()}`;
 
     const inviterSocketId = inviter && inviter.socketId ? inviter.socketId : null;
     const inviterName = inviter && inviter.name ? inviter.name : "Raqib";
 
     socket.join(finalRoomId);
     if (inviterSocketId) {
-      const inviterSock = io.sockets.sockets.get(inviterSocketId);
-      if (inviterSock) inviterSock.join(finalRoomId);
+      const inviterSocket = io.sockets.sockets.get(inviterSocketId);
+      if (inviterSocket) {
+        inviterSocket.join(finalRoomId);
+      }
     }
 
     activeRooms.set(finalRoomId, {
       timeSeconds: safeTime,
       players: [
-        { id: String(fromId || ""), name: inviterName, socketId: inviterSocketId, color: "white" },
+        { id: cleanFromId, name: inviterName, socketId: inviterSocketId, color: "white" },
         { id: cleanAccepterId, name: cleanAccepterName, socketId: socket.id, color: "black" }
       ]
     });
@@ -132,10 +144,11 @@ io.on("connection", (socket) => {
   });
 
   socket.on("declineInvite", ({ fromId, declinerName } = {}) => {
-    const inviter = playersById.get(String(fromId || "").trim());
+    const cleanFromId = String(fromId || "").trim();
+    const inviter = playersById.get(cleanFromId);
     if (inviter && inviter.socketId) {
       io.to(inviter.socketId).emit("inviteDeclined", {
-        declinerName: String(declinerName || "Raqib")
+        declinerName: String(declinerName || "Raqib").trim().slice(0, 20) || "Raqib"
       });
     }
   });
@@ -152,11 +165,10 @@ io.on("connection", (socket) => {
   });
 
   socket.on("leaveOnlineGame", ({ roomId } = {}) => {
-    if (roomId) {
-      socket.to(roomId).emit("opponentLeft");
-      socket.leave(roomId);
-      activeRooms.delete(roomId);
-    }
+    if (!roomId) return;
+    socket.to(roomId).emit("opponentLeft");
+    socket.leave(roomId);
+    activeRooms.delete(roomId);
   });
 
   socket.on("disconnect", () => {

@@ -6,7 +6,7 @@
   <title>Shaxmat</title>
   <script src="/socket.io/socket.io.js"></script>
   <style>
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
     body {
       font-family: 'Segoe UI', Arial, sans-serif; display: flex; flex-direction: column;
       align-items: center; justify-content: center; min-height: 100vh;
@@ -275,7 +275,6 @@
       position: relative; width: 66px; height: 66px; border-radius: 14px;
       background: linear-gradient(135deg, #38bdf8, #1d4ed8); border: 3px solid #facc15;
       display: flex; align-items: center; justify-content: center; font-size: 34px; flex-shrink: 0;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
     .profile-hero-info { flex: 1; min-width: 0; text-align: left; }
     .profile-name-row { display: flex; align-items: center; gap: 6px; }
@@ -1148,23 +1147,18 @@
       return "Beginner";
     }
 
-    // Shaxmat mavzusidagi avatarlar va ramkalar ro'yxati
     const PIECE_AVATARS = [
       { id: "king_crown", name: "Qirolning toji", glyph: "♔", free: true },
       { id: "knight_rider", name: "Ot ritsar", glyph: "♘", free: true },
       { id: "queen_lady", name: "Farzin malikasi", glyph: "♕", free: true },
-      { id: "rook_guard", name: "Qal'a qo'riqchisi", glyph: "♖", free: true },
-      { id: "bishop_sage", name: "Fil donishmandi", glyph: "♗", free: true },
-      { id: "pawn_soldier", name: "Piyoda askar", glyph: "♙", free: true }
+      { id: "rook_guard", name: "Qal'a qo'riqchisi", glyph: "♖", free: true }
     ];
 
     const PROFILE_FRAMES = [
       { id: "gold_frame", name: "Oltin ramka", color: "#facc15", glow: "0 0 8px rgba(250, 204, 21, 0.45)", free: true },
       { id: "coral_frame", name: "Qizil ramka", color: "#f87171", glow: "0 0 8px rgba(248, 113, 113, 0.45)", free: true },
       { id: "mint_frame", name: "Yashil ramka", color: "#2dd4bf", glow: "0 0 8px rgba(45, 212, 191, 0.45)", free: true },
-      { id: "amber_frame", name: "Sariq ramka", color: "#fbbf24", glow: "0 0 8px rgba(251, 191, 36, 0.45)", free: true },
-      { id: "royal_blue_frame", name: "Ko'k ramka", color: "#38bdf8", glow: "0 0 8px rgba(56, 189, 248, 0.45)", free: true },
-      { id: "violet_frame", name: "Binafsha ramka", color: "#c084fc", glow: "0 0 8px rgba(192, 132, 252, 0.45)", free: true }
+      { id: "amber_frame", name: "Sariq ramka", color: "#fbbf24", glow: "0 0 8px rgba(251, 191, 36, 0.45)", free: true }
     ];
 
     const PIECE_SETS = [
